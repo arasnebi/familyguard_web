@@ -35,6 +35,23 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script>
+    /* Google CSE Element köprüsü: gcse-searchresults-only widget'ı app.js callback'lerine bağlar. */
+    window.__gcse = window.__gcse || {};
+    window.__gcse.searchCallbacks = {
+      web: {
+        starting: function (gname, query) {
+          if (typeof window.__sinyalCseStarting === "function") return window.__sinyalCseStarting(gname, query);
+          return query;
+        },
+        ready: function (gname, query, promos, results) {
+          if (typeof window.__sinyalCseReady === "function") return window.__sinyalCseReady(gname, query, promos, results);
+          return false;
+        }
+      }
+    };
+  </script>
+  <script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -288,8 +305,10 @@
       <div class="results-extra" id="results-extra"></div>
 
       <div class="cse-shell" id="cse-shell" hidden>
-        <p class="cse-shell__label">Google Programmable Search ek bağlantıları · reklam içerebilir</p>
-        <div class="cse-results-host" id="sinyal-cse-results"></div>
+        <p class="cse-shell__label">Google Programmable Search · reklam içerebilir</p>
+        <div class="cse-results-host">
+          <div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-linkTarget="_blank" data-safeSearch="active" data-resultSetSize="10" data-noResultsString="Bu frekans için sinyal bulunamadı."></div>
+        </div>
       </div>
     </section>
 
@@ -515,7 +534,7 @@
         <li><strong>Yakalanan Sinyaller:</strong> platform, kullanıcı adı, biyografi özeti ve doğrulanmış profil bağlantısı.</li>
         <li><strong>Spam filtresi:</strong> bahis, reklam ve iletişim bilgisi içeren kartlar otomatik olarak elenir.</li>
         <li><strong>Günlük 10 profil sınırı:</strong> kayıtsız kullanımda bu cihazda günde en fazla 10 farklı profil açılabilir.</li>
-        <li><strong>Yedek mod:</strong> Google yanıt vermezse Google Dork bağlantısı tek tıkla yeni sekmede açılır.</li>
+        <li><strong>Google CSE widget'ı:</strong> arama butonuna basıldığında ücretsiz <code>gcse-searchresults-only</code> widget'ı sayfa içinde tetiklenir.</li>
       </ul>
     </section>
 
@@ -562,7 +581,7 @@
           <article class="rule-card">
             <span class="rule-card__number">03</span>
             <h3>Güncellik</h3>
-            <p>Son 30 gün filtresi, Google aramasına <code>&amp;tbs=qdr:m</code>, JSON API isteğine <code>dateRestrict=m1</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
+            <p>Son 30 gün filtresi, Google aramasına <code>&amp;tbs=qdr:m</code>, Element widget sorgusuna <code>after:YYYY-AA-GG</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
           </article>
         </div>
 
@@ -602,8 +621,8 @@
           <div class="faq-answer"><p>Etiketi biyografinden veya gönderinden sildiğin an sinyalin kapanır. Arama motorunun dizini güncellemesi biraz sürebilir; önbellekteki eski kartları profilde kontrol edebilirsin.</p></div>
         </details>
         <details class="faq-item glass">
-          <summary>Neden bazen “Yedek Mod” görünüyor veya sonuç az çıkıyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Google bazen kısa süreli doğrulama isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Bu durumda Sinyal, Google Dork bağlantısını tek tıkla açman için Yedek Mod’a geçer. Birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
+          <summary>Neden bazen sonuçlar gelmiyor veya Google doğrulaması görünüyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Doğrulama ekranı görünürse birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Yorum ve önerilerimi nasıl paylaşırım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>

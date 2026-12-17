@@ -18,7 +18,7 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 
 - [Özellikler](#özellikler)
 - [#sinyal protokol standardı](#sinyal-protokol-standardı)
-- [Arama modları ve kurulum](#arama-modları-ve-kurulum)
+- [Arama modu ve kurulum](#arama-modu-ve-kurulum)
 - [Arama motoru nasıl çalışır?](#arama-motoru-nasıl-çalışır)
 - [Güvenlik ve kullanım ilkeleri](#güvenlik-ve-kullanım-ilkeleri)
 - [Yerel veri ve gizlilik](#yerel-veri-ve-gizlilik)
@@ -32,16 +32,16 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 
 ## Özellikler
 
-- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Element modu için yalnızca ücretsiz bir Google CSE kimliği yeterlidir.
-- **Site içi sonuçlar:** Arama, dış sekmeye yönlendirmeden sonuçları **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listeler.
-- **Hibrit arama modları:** JSON API (mevcut erişimi olanlar için), ücretsiz CSE Element API (önerilen) ve ayar gerektirmeyen Yedek Arama Modu (Google Dork) otomatik seçilir.
+- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Arama için ücretsiz bir Google Programmable Search Engine kimliği (`cx`) yeterlidir; API anahtarı gerekmez.
+- **Site içi sonuçlar:** Arama butonu sayfaya gömülü `gcse-searchresults-only` widget'ını tetikler; callback ile alınan sonuçlar dış sekmeye yönlendirmeden **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listelenir.
+- **Ücretsiz CSE Element widget'ı:** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı kullanılır; JSON API veya API anahtarı yoktur.
 - **Dört platform:** Instagram, X/Twitter, Reddit, Threads veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
 - **Kullanıcı adı çıkarımı:** Profil bağlantısından `@kullaniciadi` otomatik çıkarılır ve kartta kalın gösterilir.
 - **Vurgulama:** Biyografi özetinde `#sinyal`, şehir ve ilgi alanı Türkçe harf duyarlı biçimde vurgulanır.
 - **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
 - **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sınır dolunca uyarı gösterilir.
 - **Sonuç karıştırma:** Eşleşen sonuçların sırası her aramada hafifçe karıştırılır; aynı profillerin sürekli en üstte çıkması engellenir.
-- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Google aramasına `&tbs=qdr:m`, JSON API isteğine `dateRestrict=m1`, Element sorgusuna `after:YYYY-MM-DD` ekler.
+- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Element widget sorgusuna `after:YYYY-MM-DD`, dış Google bağlantısına `&tbs=qdr:m` ekler.
 - **Türkçe normalizasyon:** `İzmir → izmir`, `Eskişehir → eskisehir`, `koşu → kosu` gibi ASCII uyumlu protokol etiketleri üretir.
 - **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller.
 - **Niyet rozetleri:** `Sohbet & Kahve`, `Etkinlik & Konser`, `Spor & Yürüyüş` rozetleri koda eklenebilir.
@@ -106,17 +106,17 @@ Uygulamanın normalizasyon davranışı:
 
 > **Not:** İlgi alanı birden fazla kelime içeriyorsa üretici bunları tek protokol kelimesinde birleştirir: `masa oyunu → masaoyunu`. Böylece temel sinyal üç parçalı ve aranabilir kalır.
 
-## Arama modları ve kurulum
+## Arama modu ve kurulum
 
-Sinyal 2.0, `app.js` içindeki `CONFIG` nesnesine göre üç moddan birini otomatik seçer:
+Sinyal 2.2 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
 
-| Mod | Koşul | Sonuç |
-|---|---|---|
-| **JSON API** | `GOOGLE_CSE_ID` ve `GOOGLE_API_KEY` geçerli | Sonuçlar JSON olarak alınır, kartlar sitenin içinde çizilir. |
-| **CSE Element API (önerilen)** | Yalnızca `GOOGLE_CSE_ID` geçerli | Google'ın Element betiği yüklenir; organik sonuçlar callback ile alınıp Sinyal kartlarına dönüştürülür. |
-| **Yedek Arama Modu** | Ayar yok veya istek başarısız (kota, ağ, erişim, zaman aşımı, betik hatası) | Bilgilendirme ve tek tıkla Google Dork bağlantısı gösterilir; dış sekme kendiliğinden açılmaz. |
+- `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
+- Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results">` yer alır.
+- Arama butonuna basıldığında `google.search.cse.element.getElement("sinyal-results").execute(sorgu)` çağrılır.
+- Widget'ın `searchCallbacks.web.ready` callback'i organik sonuçları alır; Google'ın varsayılan listesi gizlenir ve Sinyal kartları sayfa içinde çizilir.
+- API anahtarı, JSON API veya ücretli servis gerekmez.
 
-> **Google API güncel durumu:** Custom Search JSON API yeni müşterilere kapalıdır; mevcut müşteriler için 1 Ocak 2027'de durdurulacaktır. Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Bu nedenle önerilen kurulum **CSE Element API**'dir.
+> **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net` ve `threads.com` bulunmalıdır.
 
 Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 
@@ -124,11 +124,8 @@ Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 
 ```js
 const CONFIG = {
-  GOOGLE_CSE_ID: "012345678901234567890:abcdefghijk", // Element modu için bu yeterli
-  GOOGLE_API_KEY: "",                                 // Element modunda boş bırak
-  CSE_SCRIPT_URL: "https://cse.google.com/cse.js",
+  GOOGLE_CSE_ID: "4538487a101944674",
   MAX_DAILY_PROFILE_VIEWS: 10,
-  RESULT_LIMIT: 10,
   SEARCH_TIMEOUT_MS: 12000
 };
 ```
@@ -143,7 +140,7 @@ Instagram, `izmir` ve `kahve` için derlenen komut:
 site:instagram.com "#sinyal" "izmir" "kahve"
 ```
 
-Yedek modda oluşturulan Google adresi:
+Dış bağlantı için oluşturulan Google adresi:
 
 ```text
 https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmir%22%20%22kahve%22&hl=tr
@@ -161,21 +158,20 @@ https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmi
 
 `Son 30 gün (Aktif Sinyaller)` seçildiğinde:
 
-- Yedek mod Google adresine `&tbs=qdr:m` eklenir.
-- JSON API isteğine `dateRestrict=m1` eklenir.
-- Element API sorgusuna `after:YYYY-MM-DD` eklenir.
+- Element widget sorgusuna `after:YYYY-MM-DD` eklenir.
+- Dış Google bağlantısına `&tbs=qdr:m` eklenir.
 
 Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğunu veya etiketi hâlâ biyografisinde tuttuğunu garanti etmez; yalnızca Google'ın sonuçlarını son bir aya göre filtreler.
 
 ### Sonuç işleme hattı
 
-1. **Yükleme:** Sonuç alanı açılır, mod etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir.
+1. **Yükleme:** Sonuç alanı açılır, Google CSE etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir; `gcse-searchresults-only` widget'ı `execute()` ile tetiklenir.
 2. **Profil ayrıştırma:** Her sonucun bağlantısından platform ve kullanıcı adı çıkarılır; yalnızca desteklenen platformlardaki geçerli profil adresleri kabul edilir.
 3. **Spam filtresi:** Başlık ve özet metninde spam kökleri/ifadeleri bulunan sonuçlar gizlenir.
 4. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
 5. **Karıştırma:** Kalan kartlar her aramada rastgele sıraya sokulur.
 6. **Kart çizimi:** Platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
-7. **Yedek mod:** Herhangi bir aşamada canlı sonuç alınamazsa Google Dork bağlantılı bilgi paneli gösterilir.
+7. **Hata durumu:** Google widget'ı 12 saniye içinde yanıt vermezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı gösterilir. Google robot doğrulaması döndürdüyse widget kendi mesajını ayrı kutuda gösterir.
 
 ### Çalıştırma davranışı
 
@@ -183,7 +179,7 @@ Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğu
 - Hızlı komut baloncukları formu doldurur, aramayı kullanıcı başlatır.
 - `Sinyalleri Yakala` düğmesi veya son arama/favori çipi aramayı sayfanın içinde çalıştırır; dış sekmeye otomatik yönlendirme yapmaz.
 - `Profili Aç / Mesaj At` bağlantısı ilgili profili yeni sekmede açar ve günlük görüntüleme sayacına yazılır.
-- Yedek moddaki **Yedek aramayı Google'da aç** bağlantısı yalnızca kullanıcı tıkladığında yeni sekme açar.
+- Boş durumdaki **Aynı aramayı Google'da aç** bağlantısı yalnızca kullanıcı tıkladığında yeni sekme açar.
 
 ### Günlük profil görüntüleme sınırı
 
@@ -314,7 +310,7 @@ Node.js kullanan bir ortamda alternatif olarak:
 npx serve .
 ```
 
-`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı Sinyal'in Programmable Search Engine kimliğiyle dolu gelir; arama sonuçları Google Programmable Search Element API üzerinden sitenin içinde kart olarak listelenir. Google'a ulaşılamazsa, sonuç 12 saniye içinde gelmezse veya motor kimliği değiştirilirse Yedek Arama Modu devreye girer. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
+`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler ve sonuçlar sayfa içinde kart olarak listelenir. Google'a ulaşılamazsa veya sonuç 12 saniye içinde gelmezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
 
 ## GitHub Pages ile yayınlama
 
@@ -350,7 +346,7 @@ Depoda ayrıca bir GitHub Actions iş akışı (`pages.yml`) yoktur; yayın yaln
 
 ### Canlı kartlar ve CSE kimliği
 
-`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; `GOOGLE_API_KEY` boştur ve Element API kullanılır. Kimliği değiştirmek için yeni `cx` değerini bu alana yaz ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+`index.html` içindeki `cse.js` betiği ve `.gcse-searchresults-only` widget'ı ile `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı aynı Programmable Search Engine kimliğini (`4538487a101944674`) kullanır; API anahtarı yoktur. Kimliği değiştirmek için hem `index.html` hem `app.js` içindeki `cx` değerini güncelle ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
 
 ### Yayın geçmişi
 
@@ -378,12 +374,9 @@ Tüm arama ayarları `app.js` içindeki `CONFIG` nesnesindedir:
 
 | Alan | Açıklama |
 |---|---|
-| `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). Element modu için zorunlu. |
-| `GOOGLE_API_KEY` | Custom Search JSON API anahtarı. Yalnızca JSON API erişimi olan projelerde doldurulur. |
-| `CSE_SCRIPT_URL` | Element betiğinin adresi. Varsayılan `https://cse.google.com/cse.js`. |
+| `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). `index.html` içindeki `cse.js` ve `gcse-searchresults-only` widget'ı ile aynı olmalı. |
 | `MAX_DAILY_PROFILE_VIEWS` | Günlük farklı profil görüntüleme sınırı (varsayılan `10`). |
-| `RESULT_LIMIT` | İşlenecek en fazla sonuç sayısı (varsayılan `10`). |
-| `SEARCH_TIMEOUT_MS` | Arama zaman aşımı (varsayılan `12000` ms). |
+| `SEARCH_TIMEOUT_MS` | Widget'ın yanıt bekleme süresi (varsayılan `12000` ms). |
 
 ### Spam filtresi
 
@@ -428,8 +421,8 @@ Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları
 - Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine bağlıdır.
 - Google her profili veya biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
 - Yeni Programmable Search Engine'ler yalnızca eklenen alan adlarında (en fazla 50) arayabilir; "Search the entire web" yeni motorlarda kullanılamaz.
-- Custom Search JSON API yeni müşterilere kapalıdır ve mevcut erişim 1 Ocak 2027'de sona erecektir; uzun vadeli çözüm Element modudur.
-- Element modunda Google'ın ek bağlantı/reklam alanı sayfada görünebilir; Sinyal reklamları gizlemez.
+- Arama, `cse.google.com` üzerinden yüklenen ücretsiz HTML Element widget'ına bağlıdır; reklam/izleme engelleyicileri veya Google'ın robot doğrulaması aramayı geçici olarak engelleyebilir.
+- Widget'ın ek bağlantı/reklam alanı sayfada görünebilir; Sinyal reklamları gizlemez.
 - Arama operatörleri biyografi alanını kesin olarak yalıtamaz. Üçüncü taraf gönderileri veya eski sayfalar sonuçlarda görünebilir.
 - Spam ve tekrar filtreleri istemci tarafında sezgisel çalışır; yanlış pozitif/negatif üretebilir.
 - Günlük 10 profil sınırı istemci tarafındadır ve tarayıcı verileri temizlenerek aşılabilir; sunucu taraflı bir güvenlik kontrolü değildir.

@@ -16,24 +16,21 @@
   });
 
   /**
-   * SİNYAL 2.0 — ARAMA AYARLARI
+   * SİNYAL 2.2 — ARAMA AYARLARI
    * Kurulum adımları: SETUP_CSE.md
    *
-   * GOOGLE_CSE_ID   : Programmable Search Engine kimliği (cx). Element modu için tek başına yeterlidir.
-   * GOOGLE_API_KEY  : Custom Search JSON API anahtarı. Yalnızca API erişimi olan projelerde doldur.
-   * İkisi birlikte doluysa JSON API, yalnızca CSE ID doluysa Element API kullanılır.
-   * Hiçbiri dolu değilse veya istek başarısız olursa Yedek Arama Modu (Google Dork) devreye girer.
+   * Arama, Google Programmable Search Engine'in ücretsiz HTML Element
+   * (gcse-searchresults-only) widget'ı ile yapılır; API anahtarı gerekmez.
+   *
+   * GOOGLE_CSE_ID : Programmable Search Engine kimliği (cx). index.html içindeki
+   *                 cse.js betiği ve gcse-searchresults-only widget'ı bu kimliği kullanır.
    */
   const CONFIG = {
     GOOGLE_CSE_ID: "4538487a101944674",
-    GOOGLE_API_KEY: "",
-    CSE_SCRIPT_URL: "https://cse.google.com/cse.js",
     MAX_DAILY_PROFILE_VIEWS: 10,
-    RESULT_LIMIT: 10,
     SEARCH_TIMEOUT_MS: 12000
   };
 
-  const CUSTOM_SEARCH_ENDPOINT = "https://customsearch.googleapis.com/customsearch/v1";
   const CSE_GNAME = "sinyal-results";
 
   const PLATFORM_BADGES = Object.freeze({
@@ -729,11 +726,9 @@
     r: "[rR]", s: "[sSşŞ]", t: "[tT]", u: "[uUüÜ]", v: "[vV]", y: "[yY]", z: "[zZ]"
   });
 
-  const searchState = { id: 0, criteria: null, view: "idle", abortController: null, fallbackReason: "" };
+  const searchState = { id: 0, criteria: null, view: "idle" };
   let pendingElement = null;
   let elementTimer = 0;
-  let cseLoaderPromise = null;
-  let cseRendered = false;
   let memoryProfileViews = null;
 
   function getConfigNumber(name, fallback, min, max) {
@@ -746,30 +741,9 @@
     return /^[A-Za-z0-9_-]{6,64}(?::[A-Za-z0-9_-]{4,64})?$/.test(String(value || ""));
   }
 
-  function isValidApiKey(value) {
-    return /^[A-Za-z0-9_-]{20,128}$/.test(String(value || ""));
-  }
-
-  function resolveEngineMode() {
+  function getCseId() {
     const cseId = String(CONFIG.GOOGLE_CSE_ID || "").trim();
-    const apiKey = String(CONFIG.GOOGLE_API_KEY || "").trim();
-
-    if (!cseId) return { mode: "fallback", reason: "no-config", cseId: "", apiKey: "" };
-    if (!isValidCseId(cseId)) return { mode: "fallback", reason: "invalid-cse-id", cseId: "", apiKey: "" };
-    if (apiKey && isValidApiKey(apiKey)) return { mode: "json", reason: "", cseId: cseId, apiKey: apiKey };
-    return { mode: "element", reason: "", cseId: cseId, apiKey: "" };
-  }
-
-  function buildCseScriptUrl(cseId) {
-    const fallback = "https://cse.google.com/cse.js";
-    let base = String(CONFIG.CSE_SCRIPT_URL || fallback).trim() || fallback;
-    try {
-      const resolved = new URL(base, window.location.href);
-      if (resolved.protocol !== "https:" && resolved.protocol !== "http:") base = fallback;
-    } catch (error) {
-      base = fallback;
-    }
-    return base + (base.indexOf("?") === -1 ? "?" : "&") + "cx=" + encodeURIComponent(cseId);
+    return isValidCseId(cseId) ? cseId : "";
   }
 
   function formatDateForQuery(date) {
@@ -783,18 +757,6 @@
     const base = buildSearchQuery(criteria);
     if (criteria.time !== "recent") return base;
     return base + " after:" + formatDateForQuery(new Date(Date.now() - 30 * 86400000));
-  }
-
-  function buildApiUrl(criteria, engine) {
-    const params = new URLSearchParams();
-    params.set("key", engine.apiKey);
-    params.set("cx", engine.cseId);
-    params.set("q", buildSearchQuery(criteria));
-    params.set("num", String(getConfigNumber("RESULT_LIMIT", 10, 1, 10)));
-    params.set("hl", "tr");
-    params.set("safe", "active");
-    if (criteria.time === "recent") params.set("dateRestrict", "m1");
-    return CUSTOM_SEARCH_ENDPOINT + "?" + params.toString();
   }
 
   function escapeRegExp(value) {
@@ -1232,22 +1194,9 @@
     return span;
   }
 
-  /* Sonuç alanı: yükleme, kartlar, boş durum ve yedek mod arayüzü. */
+  /* Sonuç alanı: yükleme, kartlar, boş durum ve arama hatası arayüzü. */
 
-  const FALLBACK_MESSAGES = Object.freeze({
-    "no-config": "Canlı kart görünümü için Google CSE kimliği henüz tanımlanmamış. Arama komutun hazır; Google Dork sonucunu tek tıkla yeni sekmede açabilirsin.",
-    "invalid-cse-id": "CONFIG.GOOGLE_CSE_ID geçersiz görünüyor. Kimliği SETUP_CSE.md rehberine göre kontrol et.",
-    quota: "Google'ın günlük ücretsiz arama kotası doldu veya istek sınırına ulaşıldı. Kart görünümü geçici olarak kullanılamıyor.",
-    access: "Bu proje Custom Search JSON API'ye erişemiyor olabilir (API yeni projelere kapalı). GOOGLE_API_KEY alanını boş bırakıp CSE Element modunu kullanabilirsin.",
-    "api-key": "API anahtarı reddedildi. Anahtar kısıtlarını ve CONFIG değerlerini kontrol et ya da API anahtarını boş bırak.",
-    network: "CSE servisine ulaşılamadı (ağ, reklam engelleyici veya tarayıcı engeli olabilir).",
-    timeout: "Sinyaller zamanında dönmedi. Google Dork sonucunu doğrudan açabilirsin.",
-    "script-load": "CSE Element betiği yüklenemedi (ağ veya reklam engelleyici olabilir).",
-    element: "CSE Element motoru başlatılamadı. CSE kimliğini ve site ayarlarını kontrol et.",
-    http: "Arama servisi beklenmeyen bir yanıt döndürdü."
-  });
-
-  const MODE_LABELS = Object.freeze({ json: "JSON API", element: "CSE Element", fallback: "Yedek Mod" });
+  const MODE_LABELS = Object.freeze({ element: "Google CSE" });
 
   function normalizeForCompare(value) {
     return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -1255,10 +1204,6 @@
 
   function prefersReducedMotion() {
     return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }
-
-  function delay(milliseconds) {
-    return new Promise(function (resolve) { window.setTimeout(resolve, milliseconds); });
   }
 
   function isSafeHttpUrl(value) {
@@ -1293,7 +1238,7 @@
   }
 
   function setModePill(mode) {
-    const safeMode = MODE_LABELS[mode] ? mode : "fallback";
+    const safeMode = MODE_LABELS[mode] ? mode : "element";
     elements.resultsMode.hidden = false;
     elements.resultsMode.textContent = MODE_LABELS[safeMode];
     elements.resultsMode.className = "mode-pill mode-pill--" + safeMode;
@@ -1307,12 +1252,11 @@
     ].join(" · ");
   }
 
-  function showResultsShell(criteria, modeInfo) {
+  function showResultsShell(criteria) {
     elements.results.hidden = false;
     elements.resultsContext.textContent = buildResultsContext(criteria);
-    setModePill(modeInfo.mode);
+    setModePill("element");
     elements.quotaBar.hidden = false;
-    if (modeInfo.mode !== "element" && !cseRendered) elements.cseShell.hidden = true;
     updateQuotaUI();
   }
 
@@ -1448,7 +1392,7 @@
     openLink.href = buildSearchUrl(criteria);
     openLink.target = "_blank";
     openLink.rel = "noopener noreferrer";
-    openLink.append(document.createTextNode("Yedek aramayı Google'da aç"), createIcon("external"));
+    openLink.append(document.createTextNode("Aynı aramayı Google'da aç"), createIcon("external"));
     actions.appendChild(openLink);
 
     panel.append(iconWrap, createEl("h3", null, "Bu frekansta sinyal bulunamadı."), createEl("p", null, detail), actions);
@@ -1466,33 +1410,16 @@
     elements.resultsExtra.replaceChildren(footnote);
   }
 
-  function renderFallback(reason, criteria) {
-    const panel = createEl("div", "results-message results-message--fallback");
-    const iconWrap = createEl("span", "results-message__icon results-message__icon--amber");
+  function renderSearchError() {
+    window.clearTimeout(elementTimer);
+    pendingElement = null;
+    const panel = createEl("div", "results-message results-message--empty");
+    const iconWrap = createEl("span", "results-message__icon results-message__icon--blue");
     iconWrap.appendChild(createIcon("radar"));
-
-    const actions = createEl("div", "results-message__actions");
-    const openLink = createEl("a", "results-action results-action--primary");
-    openLink.href = buildSearchUrl(criteria);
-    openLink.target = "_blank";
-    openLink.rel = "noopener noreferrer";
-    openLink.append(document.createTextNode("Yedek aramayı Google'da aç"), createIcon("external"));
-
-    const copyButton = createEl("button", "results-action results-action--ghost");
-    copyButton.type = "button";
-    copyButton.dataset.resultAction = "copy-query";
-    copyButton.append(createIcon("copy"), document.createTextNode("Komutu kopyala"));
-    actions.append(openLink, copyButton);
-
-    const setupNote = reason === "no-config" || reason === "invalid-cse-id"
-      ? "Canlı kartlar için app.js içindeki CONFIG alanına CSE kimliğini ekle. Kurulum: SETUP_CSE.md"
-      : "Google araması yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse ağını veya reklam engelleyicini kontrol et.";
     panel.append(
       iconWrap,
-      createEl("h3", null, "Yedek Arama Modu devrede"),
-      createEl("p", null, FALLBACK_MESSAGES[reason] || FALLBACK_MESSAGES.http),
-      actions,
-      createEl("p", "results-message__note", setupNote)
+      createEl("h3", null, "Sonuçlar şu an alınamadı."),
+      createEl("p", null, "Google araması yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse bağlantını veya reklam engelleyicini kontrol et.")
     );
     elements.resultsGrid.replaceChildren(panel);
     elements.resultsExtra.replaceChildren();
@@ -1532,90 +1459,16 @@
       return;
     }
 
-    const actionButton = target.closest("button[data-result-action]");
-    if (event.type === "click" && actionButton && actionButton.dataset.resultAction === "copy-query" && searchState.criteria) {
-      copyWithFallback(buildSearchQuery(searchState.criteria)).then(function (copied) {
-        showToast(copied ? "Arama komutu panoya kopyalandı." : "Kopyalama engellendi; komutu elle seçebilirsin.");
-      });
-    }
   }
 
-  /* Arama yürütme: JSON API, Element API ve yedek mod. */
-
-  function classifyApiError(status, data) {
-    const firstError = data && data.error && Array.isArray(data.error.errors) ? data.error.errors[0] : null;
-    const reason = firstError && firstError.reason ? String(firstError.reason) : "";
-    const message = data && data.error && data.error.message ? String(data.error.message) : "";
-
-    if (status === 429 || /dailyLimitExceeded|rateLimitExceeded|quotaExceeded|limitExceeded/i.test(reason)) return "quota";
-    if (status === 400 || /keyInvalid|apiKeyInvalid|ipRefererBlocked|keyRestriction/i.test(reason) || /API key/i.test(message)) return "api-key";
-    if (status === 403) return "access";
-    return "http";
-  }
-
-  async function fetchJsonSearch(criteria, searchId) {
-    const engine = resolveEngineMode();
-    if (engine.mode !== "json") {
-      finishFallback(engine.reason || "http", criteria, searchId);
-      return;
-    }
-
-    const controller = typeof AbortController === "function" ? new AbortController() : null;
-    searchState.abortController = controller;
-    const timeoutMs = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
-    const timeoutId = window.setTimeout(function () {
-      if (controller) controller.abort();
-    }, timeoutMs);
-    const startedAt = Date.now();
-    let data = null;
-
-    try {
-      const response = await window.fetch(buildApiUrl(criteria, engine), {
-        method: "GET",
-        mode: "cors",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-        signal: controller ? controller.signal : undefined
-      });
-      data = await response.json().catch(function () { return null; });
-      if (!response.ok) {
-        if (searchId !== searchState.id) return;
-        finishFallback(classifyApiError(response.status, data), criteria, searchId);
-        return;
-      }
-    } catch (error) {
-      if (searchId !== searchState.id) return;
-      finishFallback(error && error.name === "AbortError" ? "timeout" : "network", criteria, searchId);
-      return;
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-
-    if (searchId !== searchState.id) return;
-    const elapsed = Date.now() - startedAt;
-    if (elapsed < 420) await delay(420 - elapsed);
-    if (searchId !== searchState.id) return;
-    searchState.abortController = null;
-
-    const items = data && Array.isArray(data.items) ? data.items.slice(0, 10) : [];
-    const raw = items.map(function (item) {
-      return {
-        title: (item && (item.title || item.htmlTitle)) || "",
-        url: (item && item.link) || "",
-        snippet: (item && (item.snippet || item.htmlSnippet)) || "",
-        timestamp: extractResultTimestamp(item)
-      };
-    });
-    finishWithRawResults(raw, criteria, searchId, "json");
-  }
+  /* Arama yürütme: Google CSE Element widget'ı (gcse-searchresults-only). */
 
   /** Element API sonuç hazır olduğunda çağrılır; Google'ın organik listesini gizleyip kendi kartlarımızı basar. */
   function handleElementReady(query, results) {
     const pending = pendingElement;
-    if (!pending || pending.id !== searchState.id) return;
-    if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return;
-    if (searchState.view !== "loading") return;
+    if (!pending || pending.id !== searchState.id) return false;
+    if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return false;
+    if (searchState.view !== "loading") return false;
 
     window.clearTimeout(elementTimer);
     pendingElement = null;
@@ -1629,124 +1482,56 @@
       };
     });
     finishWithRawResults(raw, pending.criteria, pending.id, "element");
+    return true;
   }
 
-  function ensureElementApi(cseId) {
-    if (cseLoaderPromise) return cseLoaderPromise;
+  /** index.html içindeki gcse-searchresults-only widget'ının hazır Element nesnesini döndürür. */
+  function getCseElement() {
+    try {
+      const elementApi = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
+      if (!elementApi || typeof elementApi.getElement !== "function") return null;
+      const element = elementApi.getElement(CSE_GNAME);
+      if (!element || typeof element.execute !== "function") return null;
+      return element;
+    } catch (error) {
+      return null;
+    }
+  }
 
-    cseLoaderPromise = new Promise(function (resolve, reject) {
-      let settled = false;
-      const timeoutMs = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
-      const loaderTimer = window.setTimeout(function () { fail("timeout"); }, timeoutMs);
-
-      function succeed() {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(loaderTimer);
-        resolve(true);
-      }
-
-      function fail(reason) {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(loaderTimer);
-        reject(new Error(reason));
-      }
-
-      window.__gcse = window.__gcse || {};
-      window.__gcse.parsetags = "explicit";
-      window.__gcse.initializationCallback = function () {
-        const render = function () {
-          try {
-            const elementApi = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
-            if (!elementApi) {
-              fail("element");
-              return;
-            }
-            if (!cseRendered) {
-              elementApi.render({
-                div: "sinyal-cse-results",
-                tag: "searchresults-only",
-                gname: CSE_GNAME,
-                attributes: {
-                  linkTarget: "_blank",
-                  noResultsString: "Bu frekansta sinyal yok.",
-                  resultSetSize: "10",
-                  safeSearch: "active"
-                }
-              });
-              cseRendered = true;
-            }
-            const element = elementApi.getElement(CSE_GNAME);
-            if (!element) {
-              fail("element");
-              return;
-            }
-            succeed();
-          } catch (error) {
-            fail("element");
-          }
-        };
-
-        if (document.readyState === "complete") {
-          render();
-        } else if (window.google && typeof window.google.setOnLoadCallback === "function") {
-          window.google.setOnLoadCallback(render, true);
-        } else {
-          window.addEventListener("load", render, { once: true });
+  /** CSE betiği sayfa açılırken async yüklenir; widget hazır olana kadar kısa aralıklarla yoklar. */
+  function waitForElement(timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      const startedAt = Date.now();
+      function check() {
+        const element = getCseElement();
+        if (element) {
+          resolve(element);
+          return;
         }
-      };
-
-      window.__gcse.searchCallbacks = window.__gcse.searchCallbacks || {};
-      window.__gcse.searchCallbacks.web = {
-        starting: function (gname, query) {
-          if (gname !== CSE_GNAME) return query;
-          return query;
-        },
-        ready: function (gname, query, promos, results) {
-          if (gname !== CSE_GNAME) return false;
-          handleElementReady(query, results);
-          return true;
+        if (Date.now() - startedAt >= timeoutMs) {
+          reject(new Error("timeout"));
+          return;
         }
-      };
-
-      const existing = document.querySelector("script[data-sinyal-cse]");
-      if (existing) {
-        const loaded = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
-        if (cseRendered && loaded) {
-          succeed();
-        } else if (typeof window.__gcse.initializationCallback === "function") {
-          window.__gcse.initializationCallback();
-        }
-        return;
+        window.setTimeout(check, 120);
       }
-
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = buildCseScriptUrl(cseId);
-      script.dataset.sinyalCse = "true";
-      script.addEventListener("load", function () {
-        window.setTimeout(function () {
-          if (!settled && !cseRendered && typeof window.__gcse.initializationCallback === "function") {
-            try {
-              window.__gcse.initializationCallback();
-            } catch (error) {
-              fail("element");
-            }
-          }
-        }, 350);
-      });
-      script.addEventListener("error", function () { fail("script-load"); });
-      document.head.appendChild(script);
+      check();
     });
+  }
 
-    return cseLoaderPromise;
+  function finishSearchError(searchId) {
+    if (searchId !== null && searchId !== searchState.id) return;
+    if (searchState.view !== "loading") return;
+    searchState.view = "error";
+    elements.results.setAttribute("aria-busy", "false");
+    renderSearchError();
+    elements.resultsStatus.textContent = "Sonuçlar alınamadı.";
+    elements.searchFeedback.textContent = "Google araması yanıt vermedi; birkaç saniye sonra tekrar dene.";
+    updateQuotaUI();
   }
 
   function startElementSearch(criteria, searchId) {
-    const engine = resolveEngineMode();
-    if (engine.mode !== "element") {
-      finishFallback(engine.reason || "http", criteria, searchId);
+    if (!getCseId()) {
+      finishSearchError(searchId);
       return;
     }
 
@@ -1759,28 +1544,25 @@
       if (searchId !== searchState.id || searchState.view !== "loading") return;
       if (pendingElement && pendingElement.id === searchId) {
         pendingElement = null;
-        finishFallback("timeout", criteria, searchId);
+        finishSearchError(searchId);
       }
     }, timeoutMs + 500);
 
-    ensureElementApi(engine.cseId).then(function () {
+    waitForElement(timeoutMs).then(function (element) {
       if (searchId !== searchState.id || searchState.view !== "loading") return;
       if (!pendingElement || pendingElement.id !== searchId) return;
       try {
-        const element = window.google.search.cse.element.getElement(CSE_GNAME);
-        if (!element) throw new Error("element");
         element.execute(elementQuery);
       } catch (error) {
         window.clearTimeout(elementTimer);
         pendingElement = null;
-        finishFallback("element", criteria, searchId);
+        finishSearchError(searchId);
       }
-    }).catch(function (error) {
+    }).catch(function () {
       if (searchId !== searchState.id || searchState.view !== "loading") return;
       window.clearTimeout(elementTimer);
       pendingElement = null;
-      const reason = error && error.message ? error.message : "element";
-      finishFallback(FALLBACK_MESSAGES[reason] ? reason : "element", criteria, searchId);
+      finishSearchError(searchId);
     });
   }
 
@@ -1791,7 +1573,6 @@
 
     const processed = processResults(raw, criteria);
     searchState.view = processed.results.length ? "cards" : "empty";
-    searchState.fallbackReason = "";
     elements.results.setAttribute("aria-busy", "false");
     setModePill(mode);
     elements.resultsExtra.replaceChildren();
@@ -1811,59 +1592,22 @@
     updateQuotaUI();
   }
 
-  function finishFallback(reason, criteria, searchId) {
-    if (searchId !== null && searchId !== searchState.id) return;
-    if (searchState.view !== "loading") return;
-    window.clearTimeout(elementTimer);
-    pendingElement = null;
-    searchState.abortController = null;
-    searchState.view = "fallback";
-    searchState.fallbackReason = reason;
-
-    elements.results.setAttribute("aria-busy", "false");
-    setModePill("fallback");
-    if (!cseRendered) elements.cseShell.hidden = true;
-    renderFallback(reason, criteria);
-    elements.resultsStatus.textContent = "Yedek Arama Modu devrede.";
-    elements.searchFeedback.textContent = "Yedek Arama Modu: Google Dork sonucunu tek tıkla yeni sekmede açabilirsin.";
-    updateQuotaUI();
-  }
-
   function runSearch(criteria) {
     if (!hasCriteria(criteria)) return;
     searchState.id += 1;
     const searchId = searchState.id;
     searchState.criteria = criteria;
     searchState.view = "loading";
-    searchState.fallbackReason = "";
     pendingElement = null;
     window.clearTimeout(elementTimer);
-    if (searchState.abortController) {
-      try {
-        searchState.abortController.abort();
-      } catch (error) {
-        /* Önceki istek zaten kapanmış olabilir. */
-      }
-      searchState.abortController = null;
-    }
 
-    const engine = resolveEngineMode();
-    showResultsShell(criteria, engine);
+    showResultsShell(criteria);
     renderSkeleton();
     revealResultsIfNeeded();
     elements.results.setAttribute("aria-busy", "true");
     elements.resultsStatus.textContent = "";
     elements.searchFeedback.textContent = "Sinyaller taranıyor…";
-
-    if (engine.mode === "json") {
-      fetchJsonSearch(criteria, searchId);
-      return;
-    }
-    if (engine.mode === "element") {
-      startElementSearch(criteria, searchId);
-      return;
-    }
-    finishFallback(engine.reason, criteria, searchId);
+    startElementSearch(criteria, searchId);
   }
 
   /* ------------------------------------------------------------------ *
@@ -2161,17 +1905,26 @@
     }
   }
 
+  /** index.html'deki __gcse köprüsünün çağırdığı callback'ler; widget sonuçlarını kartlara aktarır. */
+  function registerCseHooks() {
+    window.__sinyalCseStarting = function (gname, query) {
+      if (gname !== CSE_GNAME) return query;
+      return query;
+    };
+    window.__sinyalCseReady = function (gname, query, promos, results) {
+      if (gname !== CSE_GNAME) return false;
+      return handleElementReady(query, results);
+    };
+  }
+
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "2.0.0",
+      version: "2.2.0",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildDorkUrl: buildSearchUrl,
-      buildApiUrl: function (criteria) {
-        const engine = resolveEngineMode();
-        return engine.mode === "json" ? buildApiUrl(criteria, engine) : "";
-      },
+      getCseElement: getCseElement,
       parseProfile: parseProfile,
       resolveElementUrl: resolveElementUrl,
       findSpamTerm: findSpamTerm,
@@ -2182,6 +1935,7 @@
     };
   }
 
+  registerCseHooks();
   exposePublicApi();
 
   if (document.readyState === "loading") {

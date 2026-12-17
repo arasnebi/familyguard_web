@@ -1460,7 +1460,7 @@ main {
 }
 
 /* =========================================================
-   SİNYAL 2.0 — SONUÇ ALANI, PROFİL KARTLARI, KOTA VE YEDEK MOD
+   SİNYAL 2.2 — SONUÇ ALANI, PROFİL KARTLARI, KOTA VE ARAMA HATASI
    ========================================================= */
 
 .results {
@@ -2078,7 +2078,7 @@ main {
   }
 }
 
-/* Boş durum ve yedek mod mesajları */
+/* Boş durum ve arama hatası mesajları */
 .results-message {
   display: flex;
   flex-direction: column;
