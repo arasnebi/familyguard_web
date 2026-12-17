@@ -1,249 +1,352 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr">
 <head>
-<meta charset="UTF-8">
-<script>document.documentElement.classList.add('js')</script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ebeveyn Kontrol ve Çocuk Takip Uygulaması – FamilyGuard | AndroForge</title>
-<meta name="description" content="FamilyGuard ebeveyn kontrol uygulaması ile çocuğunuzun canlı konumunu görün, aile güvenliğini sağlayın. AndroForge ise Android güvenlik test ve yönetim araçları üretir. İmzalı APK, KVKK uyumlu, şeffaf fiyat.">
-<meta name="keywords" content="ebeveyn kontrol uygulaması, çocuk takip uygulaması, canlı konum takibi, aile güvenliği uygulaması, çocuğum nerede, hangi uygulamaları kullanıyor, kaç saat ekran başında, Tek tuşla zararlı uygulamaları engelle, familyguard, adb aracı, android güvenlik test aracı">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0a0e17">
-<link rel="canonical" href="https://androforge.online/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:site_name" content="AndroForge">
-<meta property="og:title" content="Ebeveyn Kontrol ve Çocuk Takip Uygulaması – FamilyGuard">
-<meta property="og:description" content="Çocuğunuzun canlı konumunu görün, aile güvenliğini sağlayın. İmzalı APK, KVKK uyumlu, şeffaf fiyat.">
-<meta property="og:url" content="https://androforge.online/">
-<meta property="og:image" content="https://androforge.online/assets/img/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="/assets/css/style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"AndroForge","url":"https://androforge.online","logo":"https://androforge.online/assets/img/og.png","email":"familyguard.destek@gmail.com","sameAs":["https://github.com/arasnebi"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"familyguard.destek@gmail.com","availableLanguage":["tr","en"]},"makesOffer":[
-{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"FamilyGuard","applicationCategory":"FamilyApplication","operatingSystem":"Android","description":"Ebeveyn kontrol ve çocuk takip uygulaması","offers":{"@type":"Offer","price":"49","priceCurrency":"TRY"}}}]}
-</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sinyal — Açık Sosyal Keşif ve Arkadaşlık Protokolü</title>
+  <meta name="description" content="Kaydırma yok, form yok. #sinyal etiketiyle sosyal medyada şehrine ve ilgi alanına göre yeni insanlarla tanış. Sonuçlar sitede özel profil kartlarıyla listelenir; ücretsiz, açık ve backend'siz.">
+  <meta name="keywords" content="sinyal, #sinyal, sosyal keşif, arkadaşlık, açık protokol, instagram, x, reddit, threads">
+  <meta name="author" content="Sinyal">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#090d16">
+
+  <!-- Yayın adresi: arasnebi/familyguard_web deposu · özel alan adı www.androforge.online -->
+  <link rel="canonical" href="https://www.androforge.online/">
+
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sinyal">
+  <meta property="og:title" content="Sinyal — Kaydırma yok, form yok.">
+  <meta property="og:description" content="Sosyal medyada tanışmaya açık sinyalleri tek komutla yakala veya kendi #sinyal etiketini bir saniyede oluştur.">
+  <meta property="og:url" content="https://www.androforge.online/">
+  <meta property="og:image" content="https://www.androforge.online/og-cover.png">
+  <meta property="og:image:secure_url" content="https://www.androforge.online/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sinyal — Açık sosyal keşif ve arkadaşlık protokolü">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sinyal — Kaydırma yok, form yok.">
+  <meta name="twitter:description" content="#sinyal etiketiyle şehrindeki ve ilgi alanındaki insanları sosyal medyada keşfet.">
+  <meta name="twitter:image" content="https://www.androforge.online/og-cover.png">
+  <meta name="twitter:image:alt" content="Sinyal — Açık sosyal keşif ve arkadaşlık protokolü">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">İçeriğe geç</a>
+  <a class="skip-link" href="#arama">Aramaya geç</a>
 
-<header class="nav">
-  <div class="wrap nav__in">
-    <a class="logo" href="/">Andro<b>Forge</b></a>
-    <nav class="nav__links" aria-label="Ana menü">
-      <a href="/familyguard.html">FamilyGuard</a>
-      <a href="/androforge.html">AndroForge</a>
-      <a href="/abonelik.html">Abonelik</a>
-      <a href="/#fiyat">Fiyatlar</a>
-      <a href="/#sss">SSS</a>
-      <a href="/iletisim.html">İletişim</a>
-    </nav>
-    <div class="nav__cta">
-      <button class="icon-btn" data-theme-toggle aria-label="Tema değiştir">☀️</button>
-      <a class="btn btn--brand btn--desk" href="/familyguard.html#indir">İndir / Satın al</a>
-      <button class="icon-btn burger" data-burger aria-label="Menü" aria-expanded="false">☰</button>
-    </div>
-  </div>
-</header>
-
-<main id="main">
-  <section class="hero">
-    <div class="wrap hero__grid">
-      <div class="reveal">
-        <span class="eyebrow">AndroForge · güvenli mobil yazılım</span>
-        <h1>Aileniz için <span style="color:var(--guard)">güven</span>, cihazınız için <span style="color:var(--brand)">güç</span>.</h1>
-        <p class="lead" style="margin-left:0">AndroForge; gerçek hayatta kullanılan Android uygulamaları geliştiren bir yazılım markasıdır. İlk ürünümüz <b style="color:var(--fg)">FamilyGuard</b> ebeveyn kontrol uygulaması ile çocuğunuzun <b style="color:var(--fg)">canlı konumunu</b> görün ve aile güvenliğinizi tek ekrandan yönetin. AndroForge tarafında ise yetkili profesyoneller için Android güvenlik test araçları üretiyoruz.</p>
-        <div class="hero__cta">
-          <a class="btn btn--guard" href="/familyguard.html">FamilyGuard’ı keşfet</a>
-          <a class="btn btn--ghost" href="/androforge.html">AndroForge nedir?</a>
-        </div>
-      </div>
-      <div class="hero__shot reveal" aria-hidden="true">
-        <img src="/assets/img/screens/fg-01-harita.png" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top" loading="eager">
-      </div>
-    </div>
-  </section>
-
-  <div class="trust">
-    <span><i class="dot"></i> İmzalı APK · SHA-256 doğrulanabilir</span>
-    <span><i class="dot"></i> KVKK &amp; GDPR uyumlu</span>
-    <span><i class="dot"></i> Sunucu doğrulamalı abonelik</span>
-    <span><i class="dot"></i> Şeffaf fiyat, gizli ücret yok</span>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--blue"></span>
+    <span class="ambient-orb ambient-orb--green"></span>
+    <span class="ambient-grid"></span>
   </div>
 
-  <section class="section" id="urunler">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow">Ürünlerimiz</span><h2>Aile güvenliği ve güvenlik araçları, tek çatı altında</h2></div>
-      <div class="grid" style="margin-top:34px">
-        <article class="product reveal">
-          <div>
-            <span class="tag tag--g">Aile güvenliği · Ebeveyn kontrol</span>
-            <h3 style="font-size:1.6rem">FamilyGuard</h3>
-            <p>Çocuğunuzun telefonuna kurduğunuz hafif “çocuk” uygulaması ile ebeveyn uygulaması arasında güvenli eşleştirme. Canlı konum, konum geçmişi ve bağlantı durumu tek ekranda. Premium hakkı sunucu tarafında doğrulanır.</p>
-            <a class="btn btn--guard" href="/familyguard.html">Detay &amp; indir</a>
-          </div>
-          <div class="grid" style="gap:12px">
-            <div class="card card--guard" style="padding:16px"><b>Canlı konum takibi</b><p style="margin:.2rem 0 0">Saniyeler içinde güncellenen harita.</p></div>
-            <div class="card card--guard" style="padding:16px"><b>Kod ile güvenli eşleştirme</b><p style="margin:.2rem 0 0">Tek kullanımlık güvenli kod.</p></div>
-          </div>
-        </article>
-        <article class="product reveal">
-          <div>
-            <span class="tag tag--f">Güvenlik araçları · Yetkili kullanım</span>
-            <h3 style="font-size:1.6rem">AndroForge</h3>
-            <p>ADB cihaz yönetimi, Telegram tabanlı uzaktan komuta, APK derleme hattı ve Meterpreter dinleyiciyi tek panelde birleştiren, <b style="color:var(--fg)">yalnızca yetkili sızma testleri</b> için tasarlanmış profesyonel araç seti.</p>
-            <a class="btn btn--brand" href="/androforge.html">Aracı keşfet</a>
-          </div>
-          <div class="grid" style="gap:12px">
-            <div class="card" style="padding:16px"><b>Web GUI paneli</b><p style="margin:.2rem 0 0">Cihaz, build, C2 tek arayüzde.</p></div>
-            <div class="card" style="padding:16px"><b>Yetkili kullanım</b><p style="margin:.2rem 0 0">Yazılı izin şartı ve sorumluluk reddi.</p></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Sinyal ana sayfa">
+      <svg class="brand-signal" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="brand-signal__ring brand-signal__ring--outer" cx="24" cy="24" r="19"></circle>
+        <circle class="brand-signal__ring brand-signal__ring--inner" cx="24" cy="24" r="11"></circle>
+        <circle class="brand-signal__core" cx="24" cy="24" r="4.5"></circle>
+      </svg>
+      <span>Sinyal</span>
+    </a>
+    <span class="protocol-pill"><span aria-hidden="true"></span>#sinyal · açık protokol</span>
+  </header>
 
-  <section class="section section--soft">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow">Neden güvenebilirsiniz</span><h2>Güveni tasarımın parçası yaptık</h2></div>
-      <div class="grid grid--4" style="margin-top:34px">
-        <div class="card reveal"><div class="ico">🔐</div><h3>Sunucu doğrulamalı hak</h3><p>Premium hakkı istemciden değiştirilemez; yalnızca sunucu yazar, uygulama okur.</p></div>
-        <div class="card reveal"><div class="ico">🧾</div><h3>İmzalı uygulama</h3><p>Her APK sabit imza ile üretilir; SHA-256 parmak izi paylaşılır.</p></div>
-        <div class="card reveal"><div class="ico">📜</div><h3>KVKK &amp; GDPR</h3><p>Gizlilik politikası ve veri silme talebi tamamen açık.</p></div>
-        <div class="card reveal"><div class="ico">💬</div><h3>Gerçek destek</h3><p>familyguard.destek@gmail.com üzerinden ulaşılabilir ekip.</p></div>
-      </div>
-    </div>
-  </section>
-<section class="section section--soft" id="ekranlar">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow" style="color:var(--guard)">Uygulamadan görüntüler</span>
-        <h2>Gerçek ekranlar, gerçek kontrol</h2>
-        <p class="lead">Uygulamanın her ekranı, çocuğunuzun güvenliğini tek bakışta görmeniz için tasarlandı.</p></div>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow"><span aria-hidden="true"></span>AÇIK SOSYAL KEŞİF</p>
+      <h1 id="hero-title">Tanışmak için<br><span>kaydırmana gerek yok.</span></h1>
+      <p class="hero-slogan">Kaydırma yok, form yok. Sosyal medyada tanışmaya açık sinyalleri tek komutla yakala.</p>
+    </section>
 
-      <div class="shots">
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-01-harita.png" alt="FamilyGuard canlı konum haritası ekranı" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>Canlı konum haritası</b>Çocuğunuzun anlık konumu ve bağlantı durumu</figcaption>
-        </figure>
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-02-uygulama_raporları.png" alt="FamilyGuard hangi uygulama ne kadar süre kullanıldı detaylı rapor ekranı" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>Hangi uygulamaları kullandı hangi oyunları oynadı tüm detaylarıyla</b>Artık acaba yok FamilyGuard var</figcaption>
-        </figure>
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-03-ebeveyne_tam_yetki.png" alt="FamilyGuard Tam yetkili ebeveyn ekranı" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>Ekran süresini sınırla,ekranı kilitle,zararlı uygulamalarını engelle</b>Ve çok daha fazlası</figcaption>
-        </figure>
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-04-izinler.png" alt="FamilyGuard çocuk cihazında alınacak izinler" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>izinler</b>Ebeveyne tam yetki için tüm izinleri ver</figcaption>
-        </figure>
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-05-eslesme.png" alt="FamilyGuard güvenli eşleştirme kodu ekranı" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>benzersiz kod ile eşleştirme</b>Tek kullanımlık güvenlik kodu</figcaption>
-        </figure>
-        <figure class="shot reveal" data-shot>
-          <div class="shot__screen"><img src="/assets/img/screens/fg-06-logo.png" alt="FamilyGuard ayarlar logo ekranı" loading="lazy"></div>
-          <figcaption class="shot__cap"><b>Ayarlar &amp; Premium</b>Sunucu doğrulamalı abonelik</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-  <section class="section" id="nasil">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow">Nasıl çalışır</span><h2>3 adımda kurulum</h2></div>
-      <div class="grid grid--3 steps" style="margin-top:34px">
-        <div class="step reveal"><h3>Ebeveyn uygulamasını kur</h3><p>Telefonunuza FamilyGuard ebeveyn uygulamasını kurun ve çocuğunuzun ürettiği kodu girin </p></div>
-        <div class="step reveal"><h3>Çocuk cihazına kur</h3><p>Çocuğunuzun cihazına çocuk uygulamasını kurun güvenlik için 6 haneli kodu otomatik üretir</p></div>
-        <div class="step reveal"><h3>Canlı takip</h3><p>Harita üzerinde canlı konumu ve bağlantı durumunu görün.</p></div>
-      </div>
-    </div>
-  </section>
+    <section class="search-panel glass" id="arama" aria-label="Sinyal arama motoru">
+      <form id="search-form" novalidate>
+        <div class="search-fields">
+          <div class="field">
+            <label for="city">Şehir</label>
+            <div class="input-shell">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.1 7-12A7 7 0 1 0 5 9c0 6.9 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>
+              <input id="city" name="city" type="text" list="city-suggestions" placeholder="örn. İzmir" maxlength="40" autocomplete="off" inputmode="text">
+            </div>
+            <datalist id="city-suggestions">
+              <option value="İzmir"></option>
+              <option value="İstanbul"></option>
+              <option value="Ankara"></option>
+              <option value="Eskişehir"></option>
+              <option value="Antalya"></option>
+              <option value="Bursa"></option>
+              <option value="İzmit"></option>
+              <option value="Muğla"></option>
+              <option value="Adana"></option>
+              <option value="Konya"></option>
+              <option value="Gaziantep"></option>
+              <option value="Kayseri"></option>
+              <option value="Trabzon"></option>
+              <option value="Denizli"></option>
+              <option value="Mersin"></option>
+            </datalist>
+          </div>
 
-  <section class="section section--soft" id="fiyat">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow">Fiyatlandırma</span><h2>Basit ve şeffaf</h2>
-        <p class="lead">Ücretsiz başlayın, ihtiyaç duyduğunuzda yükseltin. FamilyGuard fiyatları çok uygun ve aşağıdaki gibidir.</p></div>
-      <div class="billing-toggle">
-        <button class="active" data-billing="monthly">Aylık</button>
-        <button data-billing="yearly">Yıllık <span class="save">· 2 ay bedava</span></button>
-      </div>
-      <div class="plans">
-        <div class="plan reveal">
-          <h3>Ücretsiz</h3>
-          <div class="price" data-price data-monthly="₺0" data-yearly="₺0">₺0<small>/ay</small></div>
-          <ul><li>1 çocuk</li><li>Canlı konum</li><li>3 gün konum geçmişi</li><li>E-posta destek</li></ul>
-          <a class="btn btn--ghost btn--block" href="/familyguard.html#indir">Ücretsiz başla</a>
+          <div class="field">
+            <label for="interest">İlgi alanı veya etkinlik</label>
+            <div class="input-shell">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.1L20 9l-4.2 3.8.4 5.7-4.2-2.7-4.2 2.7.4-5.7L4 9l5.8-.9L12 3Z"></path></svg>
+              <input id="interest" name="interest" type="text" list="interest-suggestions" placeholder="örn. kahve, masa oyunu, kamp" maxlength="40" autocomplete="off" inputmode="text">
+            </div>
+            <datalist id="interest-suggestions">
+              <option value="kahve"></option>
+              <option value="masa oyunu"></option>
+              <option value="kamp"></option>
+              <option value="sinema"></option>
+              <option value="konser"></option>
+              <option value="koşu"></option>
+              <option value="kitap"></option>
+              <option value="yürüyüş"></option>
+              <option value="fotoğraf"></option>
+              <option value="yazılım"></option>
+            </datalist>
+          </div>
+
+          <button class="search-submit" type="submit">
+            <span>Sinyalleri Yakala</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
         </div>
-        <div class="plan plan--pop reveal">
-          <span class="tag tag--g">En çok tercih edilen</span>
-          <h3>Premium</h3>
-          <div class="price" data-price data-monthly="₺49" data-yearly="₺399">₺49<small>/ay</small></div>
-          <ul><li>Sınırsız çocuk</li><li>Canlı konum</li><li>Sınırsız konum geçmişi</li><li>Öncelikli destek</li></ul>
-          <a class="btn btn--guard btn--block" href="/familyguard.html#indir">Premium al</a>
-        </div>
-        <div class="plan reveal">
-          <h3>AndroForge · Kurumsal</h3>
-          <div class="price" data-price data-monthly="Teklif" data-yearly="Teklif">Teklif<small> </small></div>
-          <ul><li>Güvenlik test aracı lisansı</li><li>Özel geliştirme</li><li>SLA &amp; destek</li><li>Beyaz etiket</li></ul>
-          <a class="btn btn--ghost btn--block" href="/iletisim.html">Teklif isteyin</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="section" id="sss">
-    <div class="wrap">
-      <div class="center reveal"><span class="eyebrow">SSS</span><h2>Sık sorulan sorular</h2></div>
-      <div class="faq" style="margin-top:30px">
-        <details class="reveal"><summary>FamilyGuard yasal mı, çocuğumun rızası gerekli mi?</summary><p>FamilyGuard, ebeveynin kendi çocuğu için kullandığı bir aile güvenliği aracıdır. Kurulum çocuk cihazında açıkça yapılır; başka kişileri izinsiz izlemek yasalara aykırıdır ve kullanım koşullarımızca yasaktır. Ayrıntı için <a href="/yasal.html" style="color:var(--guard)">Kullanım Koşulları</a>.</p></details>
-        <details class="reveal"><summary>AndroForge aracı kimler içindir?</summary><p>Yalnızca sahibi olduğu veya yazılı test izni aldığı sistemlerde çalışan güvenlik profesyonelleri için tasarlanmıştır. Yetkisiz kullanım yasaktır; sorumluluk kullanıcıdadır. Bkz. <a href="/yasal.html" style="color:var(--guard)">Yasal Uyarı</a>.</p></details>
-        <details class="reveal"><summary>Verilerim nerede saklanıyor?</summary><p>Google Firebase (Firestore) altyapısında, kimlik doğrulamalı ve yalnızca sahibinin erişebildiği şekilde. Ayrıntı: <a href="https://arasnebi.github.io/familyguard-legal/gizlilik-politikasi.html" style="color:var(--guard)">Gizlilik Politikası</a>.</p></details>
-        <details class="reveal"><summary>Premium nasıl çalışır?</summary><p>Satın alma Google Play üzerinden yapılır, sunucu tarafında doğrulanır. İstemci premium hakkını yalnızca okur. Ayrıntı: <a href="/abonelik.html" style="color:var(--guard)">Abonelik güvenliği</a>.</p></details>
-        <details class="reveal"><summary>Ödemeyi nasıl yapıyorum?</summary><p>Mobil uygulama içi abonelik (Google Play) ya da doğrudan iletişim. Kurumsal talepler için bize ulaşın.</p></details>
-      </div>
-    </div>
-  </section>
+        <div class="filter-bar">
+          <div class="platform-field">
+            <label for="platform">Platform</label>
+            <div class="select-shell">
+              <select id="platform" name="platform">
+                <option value="all">Tüm platformlar</option>
+                <option value="instagram">Instagram</option>
+                <option value="x">X / Twitter</option>
+                <option value="reddit">Reddit</option>
+                <option value="threads">Threads</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+            </div>
+          </div>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="band reveal">
-        <h2>Çocuğunuzun güvenliği bir tık ötede</h2>
-        <p class="lead">Bugün kurun, ilk eşleştirmenizi dakikalar içinde tamamlayın.</p>
-        <div class="hero__cta" style="justify-content:center">
-          <a class="btn btn--guard" href="/familyguard.html#indir">FamilyGuard’ı indir</a>
-          <a class="btn btn--ghost" href="/iletisim.html">Sorularım var</a>
+          <fieldset class="time-field">
+            <legend>Zaman filtresi</legend>
+            <div class="time-options">
+              <label>
+                <input type="radio" name="time-filter" value="all" checked>
+                <span>Tümü</span>
+              </label>
+              <label>
+                <input type="radio" name="time-filter" value="recent">
+                <span>Son 30 gün <small>Aktif sinyaller</small></span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="query-line">
+          <div class="query-copy">
+            <span class="query-label"><span aria-hidden="true"></span>DERLENEN GOOGLE KOMUTU</span>
+            <code id="query-preview">Komut için şehir veya ilgi alanı yaz…</code>
+          </div>
+          <button class="favorite-button" id="favorite-search" type="button" disabled aria-label="Bu arama komutunu favorilere kaydet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"></path></svg>
+            <span>Kaydet</span>
+          </button>
+        </div>
+        <p class="form-feedback" id="search-feedback" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="quick-row">
+        <span class="quick-row__title">Hızlı komutlar</span>
+        <div class="quick-list">
+          <button class="quick-chip" type="button" data-city="izmir" data-interest="kahve">#sinyal izmir kahve</button>
+          <button class="quick-chip" type="button" data-city="istanbul" data-interest="konser">#sinyal istanbul konser</button>
+          <button class="quick-chip" type="button" data-city="ankara" data-interest="masaoyunu">#sinyal ankara masaoyunu</button>
+          <button class="quick-chip" type="button" data-city="eskisehir" data-interest="kitap">#sinyal eskisehir kitap</button>
         </div>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<footer class="foot">
-  <div class="wrap foot__grid">
-    <div>
-      <a class="logo" href="/">Andro<b>Forge</b></a>
-      <p style="margin-top:.6rem">Güvenli Android ve aile güvenliği yazılımları.</p>
-      <p style="font-size:.85rem"><a href="mailto:familyguard.destek@gmail.com">familyguard.destek@gmail.com</a></p>
-    </div>
-    <div><h4>Ürün</h4><a href="/familyguard.html">FamilyGuard</a><a href="/familyguard.html#indir">İndir</a><a href="/abonelik.html">Abonelik</a><a href="/#fiyat">Fiyatlar</a></div>
-    <div><h4>Şirket</h4><a href="/androforge.html">AndroForge</a><a href="/iletisim.html">İletişim</a></div>
-    <div><h4>Yasal</h4>
-      <a href="/yasal.html">Kullanım Koşulları</a>
-      <a href="https://arasnebi.github.io/familyguard-legal/gizlilik-politikasi.html">Gizlilik Politikası</a>
-      <a href="https://arasnebi.github.io/familyguard-legal/veri-silme.html">Veri Silme</a>
-    </div>
-  </div>
-  <div class="wrap foot__base">
-    <span>© <span data-year></span> AndroForge. Tüm hakları saklıdır.</span>
-    <span>familyguard.destek@gmail.com · androforge.online</span>
-  </div>
-</footer>
-<script src="/assets/js/main.js" defer></script>
-<div class="lb" id="lightbox" aria-hidden="true" role="dialog" aria-label="Ekran görüntüsü">
-<button class="lb__close" data-lb-close aria-label="Kapat">✕</button>
-<img id="lightbox-img" src="" alt="">
-</div>
+    <section class="results" id="results" aria-labelledby="results-title" tabindex="-1" hidden>
+      <div class="results-head">
+        <div class="results-head__copy">
+          <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>SİNYAL TARAMASI</p>
+          <h2 id="results-title">Yakalanan Sinyaller</h2>
+          <p class="results-context" id="results-context"></p>
+        </div>
+        <span class="mode-pill" id="results-mode" hidden></span>
+      </div>
+
+      <div class="quota-bar" id="quota-bar" hidden>
+        <span class="quota-bar__label" id="quota-text">Bugün 0/10 profil görüntülendi</span>
+        <div class="quota-meter" id="quota-meter" role="progressbar" aria-label="Günlük profil görüntüleme kullanımı" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <span class="quota-meter__fill" id="quota-fill"></span>
+        </div>
+      </div>
+
+      <div class="limit-warning" id="limit-warning" role="alert" hidden>
+        <span class="ui-icon limit-warning__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.1 7.5 9.8 4.4-1.7 7.5-5.2 7.5-9.8V6L12 3Z"></path><path d="M12 8v5M12 16.5v.1"></path></svg>
+        </span>
+        <div>
+          <p>Topluluk güvenliği için günlük profil görüntüleme sınırına ulaştınız. Yarın tekrar deneyebilir veya kendi sinyal kodunuzu ekleyerek topluluğa katılabilirsiniz.</p>
+          <button class="limit-warning__action" id="limit-join" type="button">Kendi sinyalini bırak</button>
+        </div>
+      </div>
+
+      <p class="results-status" id="results-status" role="status" aria-live="polite"></p>
+      <div class="results-grid" id="results-grid"></div>
+      <div class="results-extra" id="results-extra"></div>
+
+      <div class="cse-shell" id="cse-shell" hidden>
+        <p class="cse-shell__label">Google Programmable Search ek bağlantıları · reklam içerebilir</p>
+        <div class="cse-results-host" id="sinyal-cse-results"></div>
+      </div>
+    </section>
+
+    <section class="library" id="library" aria-label="Yerel arama kitaplığı" hidden>
+      <div class="library-group" id="recent-group" hidden>
+        <div class="library-heading">
+          <h2>Son Aramaların</h2>
+          <button id="clear-history" type="button">Temizle</button>
+        </div>
+        <div class="library-list" id="recent-list"></div>
+      </div>
+      <div class="library-group" id="favorites-group" hidden>
+        <div class="library-heading">
+          <h2>Favori Komutların</h2>
+          <span>Bu cihazda saklanır</span>
+        </div>
+        <div class="library-list" id="favorites-list"></div>
+      </div>
+    </section>
+
+    <section class="generator glass" id="sinyal-birak" aria-labelledby="generator-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>SİNYAL BIRAK</p>
+          <h2 id="generator-title">Etiketini üret, bio’na yapıştır.</h2>
+        </div>
+        <span class="duration-pill">Yaklaşık 1 saniye</span>
+      </div>
+
+      <div class="generator-layout">
+        <div class="generator-controls">
+          <div class="generator-fields">
+            <div class="field">
+              <label for="signal-city">Şehrin</label>
+              <input id="signal-city" type="text" placeholder="İzmir" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="signal-interest">İlgi alanın</label>
+              <input id="signal-interest" type="text" placeholder="kahve" maxlength="40" autocomplete="off">
+            </div>
+          </div>
+
+          <fieldset class="intent-field">
+            <legend>Niyet rozeti <span>İsteğe bağlı, çoklu seçim</span></legend>
+            <div class="intent-options">
+              <button class="intent-badge" type="button" data-badge="Sohbet &amp; Kahve" aria-pressed="false">
+                <span class="intent-badge__check" aria-hidden="true">+</span>Sohbet &amp; Kahve
+              </button>
+              <button class="intent-badge" type="button" data-badge="Etkinlik &amp; Konser" aria-pressed="false">
+                <span class="intent-badge__check" aria-hidden="true">+</span>Etkinlik &amp; Konser
+              </button>
+              <button class="intent-badge" type="button" data-badge="Spor &amp; Yürüyüş" aria-pressed="false">
+                <span class="intent-badge__check" aria-hidden="true">+</span>Spor &amp; Yürüyüş
+              </button>
+            </div>
+          </fieldset>
+
+          <p class="safety-tip" id="safety-tip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.1 7.5 9.8 4.4-1.7 7.5-5.2 7.5-9.8V6L12 3Z"></path><path d="M12 8v5M12 16.5v.1"></path></svg>
+            <span>Yalnızca şehir ve ilgi alanı kullan; telefon, e-posta, açık adres veya kullanıcı adı ekleme.</span>
+          </p>
+        </div>
+
+        <div class="signal-result">
+          <span class="signal-result__label">SENİN SİNYALİN</span>
+          <output id="signal-output" for="signal-city signal-interest" aria-live="polite">
+            <code id="signal-code">#sinyal [sehir] [ilgi_alani]</code>
+          </output>
+          <button class="copy-button" id="copy-signal" type="button" disabled>
+            <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+            <span>Kopyala</span>
+          </button>
+          <p>Bu kodu herkese açık biyografine ekle. Sinyalin yayında; kontrol her zaman sende.</p>
+        </div>
+      </div>
+    </section>
+
+    <details class="guide glass">
+      <summary>
+        <span class="guide-summary__icon" aria-hidden="true">?</span>
+        <span class="guide-summary__text">
+          <strong>Nasıl Çalışır &amp; Güvenlik Kuralları</strong>
+          <small>Açık protokol, üç temel kural, sıfır sunucu.</small>
+        </span>
+        <svg class="guide-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </summary>
+
+      <div class="guide-content">
+        <div class="how-steps" aria-label="Kullanım adımları">
+          <article>
+            <span>01</span>
+            <h3>Sinyalini bırak</h3>
+            <p>Ürettiğin <code>#sinyal</code> kodunu kendi herkese açık biyografine veya gönderine ekle.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Komutu çalıştır</h3>
+            <p>Şehir, ilgi alanı ve platformu seç. Sinyal, Google’ın açık dizini için komutu derler; sonuçlar sayfanın içinde özel profil kartları olarak listelenir.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Profilinde doğrula</h3>
+            <p>Karttaki kullanıcı adını ve biyografi özetini incele; etiketin gerçekten o profile ait olduğunu doğrula ve iletişimi platformun kendi kanalıyla kur.</p>
+          </article>
+        </div>
+
+        <div class="rule-grid">
+          <article class="rule-card">
+            <span class="rule-card__number">01</span>
+            <h3>Tersine Doğrulama</h3>
+            <p>Yalnızca etiketi kendi biyografisine ekleyen kişiler listelenir; başkası sizin adınıza sinyal açamaz. Buna rağmen her sonucu kaynak profilinde doğrulayın.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-card__number">02</span>
+            <h3>Anında Çıkış</h3>
+            <p>Etiketi biyografinizden sildiğiniz an protokoldeki sinyaliniz kapanır. Arama motorunun dizini güncellemesi biraz sürebilir; önbellekteki eski sonuçları profilde kontrol edin.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-card__number">03</span>
+            <h3>Güncellik</h3>
+            <p>Son 30 gün filtresi, Google aramasına <code>&amp;tbs=qdr:m</code>, JSON API isteğine <code>dateRestrict=m1</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
+          </article>
+        </div>
+
+        <aside class="spam-policy">
+          <strong>Spam yok, saygı var.</strong>
+          <p>Sinyal koduna reklam, bağlantı, iletişim bilgisi veya alakasız etiketler ekleme. İnsanları taciz etme, izinsiz veri toplama ve aynı sinyali tekrar tekrar gönderme. Bir profil sahibi ilgilenmiyorsa iletişimi sürdürme. Sonuçlar otomatik spam filtresinden geçirilir; kayıtsız kullanımda bu cihazda günde en fazla 10 farklı profil açılabilir.</p>
+        </aside>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p><span class="footer-dot" aria-hidden="true"></span>Sinyal açık bir protokoldür.</p>
+    <p>Sunucu yok · Üyelik yok · Takip yok · Verilerin bu cihazda kalır.</p>
+    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Element modunda Google ek bağlantıları reklam içerebilir.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <div class="noscript">Sinyal’in arama derleyicisi ve etiket üreticisi için JavaScript gerekir. Bu sayfa herhangi bir veriyi bir sunucuya göndermez.</div>
+  </noscript>
 </body>
 </html>

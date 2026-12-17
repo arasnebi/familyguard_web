@@ -1,3 +1,390 @@
-# familyguard_web
-FamilyGuard &amp; Ebeveyn Kontrol Takip uygulaması Tanıtım ve satış
-https://www.androforge.online
+# Sinyal
+
+**Kaydırma yok, form yok. Sosyal medyada tanışmaya açık sinyalleri tek komutla yakala.**
+
+**Yayın adresi:** <https://www.androforge.online/> · **Depo:** [`arasnebi/familyguard_web`](https://github.com/arasnebi/familyguard_web) (kök dizin, GitHub Pages)
+
+Sinyal; Instagram, X/Twitter, Reddit ve Threads üzerinde insanların kendi profillerine eklediği `#sinyal` etiketlerini keşfetmek için geliştirilmiş, sunucusuz ve açık bir sosyal keşif protokolüdür. Klasik bir tanışma uygulamasının üyelik, profil veritabanı, eşleştirme algoritması veya kaydırma ekranı yoktur. Sinyal yalnızca üç şey yapar:
+
+1. Şehir, ilgi alanı, platform ve zaman filtresinden gelişmiş bir arama komutu derler.
+2. Kullanıcının biyografisine ekleyeceği standart `#sinyal` kodunu tarayıcı içinde üretir.
+3. Eşleşen herkese açık profilleri Google Programmable Search üzerinden sitenin içinde özel profil kartları olarak listeler.
+
+Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun kendi kanalları üzerinden yürür. Sinyal hiçbir kullanıcı hesabı, mesaj veya profil verisi barındırmaz.
+
+---
+
+## İçindekiler
+
+- [Özellikler](#özellikler)
+- [#sinyal protokol standardı](#sinyal-protokol-standardı)
+- [Arama modları ve kurulum](#arama-modları-ve-kurulum)
+- [Arama motoru nasıl çalışır?](#arama-motoru-nasıl-çalışır)
+- [Güvenlik ve kullanım ilkeleri](#güvenlik-ve-kullanım-ilkeleri)
+- [Yerel veri ve gizlilik](#yerel-veri-ve-gizlilik)
+- [Dosya yapısı](#dosya-yapısı)
+- [Yerelde çalıştırma](#yerelde-çalıştırma)
+- [GitHub Pages ile yayınlama](#github-pages-ile-yayınlama)
+- [Özelleştirme](#özelleştirme)
+- [Sınırlılıklar](#sınırlılıklar)
+
+## Özellikler
+
+- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Element modu için yalnızca ücretsiz bir Google CSE kimliği yeterlidir.
+- **Site içi sonuçlar:** Arama, dış sekmeye yönlendirmeden sonuçları **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listeler.
+- **Hibrit arama modları:** JSON API (mevcut erişimi olanlar için), ücretsiz CSE Element API (önerilen) ve ayar gerektirmeyen Yedek Arama Modu (Google Dork) otomatik seçilir.
+- **Dört platform:** Instagram, X/Twitter, Reddit, Threads veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
+- **Kullanıcı adı çıkarımı:** Profil bağlantısından `@kullaniciadi` otomatik çıkarılır ve kartta kalın gösterilir.
+- **Vurgulama:** Biyografi özetinde `#sinyal`, şehir ve ilgi alanı Türkçe harf duyarlı biçimde vurgulanır.
+- **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
+- **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sınır dolunca uyarı gösterilir.
+- **Sonuç karıştırma:** Eşleşen sonuçların sırası her aramada hafifçe karıştırılır; aynı profillerin sürekli en üstte çıkması engellenir.
+- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Google aramasına `&tbs=qdr:m`, JSON API isteğine `dateRestrict=m1`, Element sorgusuna `after:YYYY-MM-DD` ekler.
+- **Türkçe normalizasyon:** `İzmir → izmir`, `Eskişehir → eskisehir`, `koşu → kosu` gibi ASCII uyumlu protokol etiketleri üretir.
+- **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller.
+- **Niyet rozetleri:** `Sohbet & Kahve`, `Etkinlik & Konser`, `Spor & Yürüyüş` rozetleri koda eklenebilir.
+- **Tek tıkla kopyalama:** Clipboard API desteklenmeyen ortamlarda alternatif kopyalama yöntemi kullanır.
+- **Son aramalar:** Son üç arama yalnızca kullanıcının tarayıcısında saklanır ve tek tıkla tekrar çalıştırılabilir.
+- **Favori komutlar:** En fazla altı arama komutu yerel olarak kaydedilebilir.
+- **Giriş spam koruması:** Bağlantı, e-posta, kullanıcı adı, telefon numarası, HTML ve arama operatörü gibi alanlar protokol etiketinden ayıklanır.
+- **İskelet yükleme:** Sonuçlar beklenirken "Sinyaller taranıyor…" nabız animasyonu ve iskelet kartlar gösterilir.
+- **Erişilebilir ve responsive:** Mobilde tek sütun, masaüstünde iki sütun kart ızgarası; klavye odakları, ARIA canlı bölgeleri ve azaltılmış hareket desteği içerir.
+- **Harici kütüphane yok:** Saf HTML5, Modern CSS3 ve Vanilla JavaScript.
+
+## #sinyal protokol standardı
+
+### Temel biçim
+
+```text
+#sinyal [sehir] [ilgi_alani]
+```
+
+Örnekler:
+
+```text
+#sinyal izmir kahve
+#sinyal istanbul konser
+#sinyal ankara masaoyunu
+#sinyal eskisehir kitap
+```
+
+Niyet rozeti eklenmiş biçim:
+
+```text
+#sinyal izmir kahve [Sohbet & Kahve]
+#sinyal istanbul konser [Etkinlik & Konser] [Spor & Yürüyüş]
+```
+
+### Alan kuralları
+
+| Alan | Kural | Örnek |
+|---|---|---|
+| Protokol etiketi | Her zaman küçük harf ve başta `#sinyal` | `#sinyal` |
+| Şehir | Küçük harf, Türkçe karakterler ASCII karşılığına çevrilir, boşluklar kaldırılır | `Eskişehir → eskisehir` |
+| İlgi alanı | Küçük harf, ASCII ve tek protokol kelimesi | `Masa Oyunu → masaoyunu` |
+| Niyet rozeti | Köşeli parantez içinde, isteğe bağlı | `[Sohbet & Kahve]` |
+
+Uygulamanın normalizasyon davranışı:
+
+```text
+ç → c    ğ → g    ı / İ → i    ö → o    ş → s    ü → u
+â → a    î → i    û → u
+```
+
+Şehir veya ilgi alanında şunlar bulunmamalıdır:
+
+- Telefon numarası, e-posta veya açık adres
+- `@kullaniciadi` biçiminde hesap bilgisi
+- `http://`, `https://` veya `www.` bağlantıları
+- HTML, tırnak, `site:` gibi arama operatörleri
+- Reklam, spam veya konuyla ilgisiz ifadeler
+
+> **Not:** İlgi alanı birden fazla kelime içeriyorsa üretici bunları tek protokol kelimesinde birleştirir: `masa oyunu → masaoyunu`. Böylece temel sinyal üç parçalı ve aranabilir kalır.
+
+## Arama modları ve kurulum
+
+Sinyal 2.0, `app.js` içindeki `CONFIG` nesnesine göre üç moddan birini otomatik seçer:
+
+| Mod | Koşul | Sonuç |
+|---|---|---|
+| **JSON API** | `GOOGLE_CSE_ID` ve `GOOGLE_API_KEY` geçerli | Sonuçlar JSON olarak alınır, kartlar sitenin içinde çizilir. |
+| **CSE Element API (önerilen)** | Yalnızca `GOOGLE_CSE_ID` geçerli | Google'ın Element betiği yüklenir; organik sonuçlar callback ile alınıp Sinyal kartlarına dönüştürülür. |
+| **Yedek Arama Modu** | Ayar yok veya istek başarısız (kota, ağ, erişim, zaman aşımı, betik hatası) | Bilgilendirme ve tek tıkla Google Dork bağlantısı gösterilir; dış sekme kendiliğinden açılmaz. |
+
+> **Google API güncel durumu:** Custom Search JSON API yeni müşterilere kapalıdır; mevcut müşteriler için 1 Ocak 2027'de durdurulacaktır. Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Bu nedenle önerilen kurulum **CSE Element API**'dir.
+
+Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
+
+Özet:
+
+```js
+const CONFIG = {
+  GOOGLE_CSE_ID: "012345678901234567890:abcdefghijk", // Element modu için bu yeterli
+  GOOGLE_API_KEY: "",                                 // Element modunda boş bırak
+  CSE_SCRIPT_URL: "https://cse.google.com/cse.js",
+  MAX_DAILY_PROFILE_VIEWS: 10,
+  RESULT_LIMIT: 10,
+  SEARCH_TIMEOUT_MS: 12000
+};
+```
+
+## Arama motoru nasıl çalışır?
+
+### Tek platform
+
+Instagram, `izmir` ve `kahve` için derlenen komut:
+
+```text
+site:instagram.com "#sinyal" "izmir" "kahve"
+```
+
+Yedek modda oluşturulan Google adresi:
+
+```text
+https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmir%22%20%22kahve%22&hl=tr
+```
+
+### Tüm platformlar
+
+`Tüm platformlar` seçildiğinde arama, desteklenen alan adlarıyla sınırlandırılır:
+
+```text
+(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net) "#sinyal" "izmir" "kahve"
+```
+
+### Son 30 gün filtresi
+
+`Son 30 gün (Aktif Sinyaller)` seçildiğinde:
+
+- Yedek mod Google adresine `&tbs=qdr:m` eklenir.
+- JSON API isteğine `dateRestrict=m1` eklenir.
+- Element API sorgusuna `after:YYYY-MM-DD` eklenir.
+
+Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğunu veya etiketi hâlâ biyografisinde tuttuğunu garanti etmez; yalnızca Google'ın sonuçlarını son bir aya göre filtreler.
+
+### Sonuç işleme hattı
+
+1. **Yükleme:** Sonuç alanı açılır, mod etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir.
+2. **Profil ayrıştırma:** Her sonucun bağlantısından platform ve kullanıcı adı çıkarılır; yalnızca desteklenen platformlardaki geçerli profil adresleri kabul edilir.
+3. **Spam filtresi:** Başlık ve özet metninde spam kökleri/ifadeleri bulunan sonuçlar gizlenir.
+4. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
+5. **Karıştırma:** Kalan kartlar her aramada rastgele sıraya sokulur.
+6. **Kart çizimi:** Platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
+7. **Yedek mod:** Herhangi bir aşamada canlı sonuç alınamazsa Google Dork bağlantılı bilgi paneli gösterilir.
+
+### Çalıştırma davranışı
+
+- Şehir veya ilgi alanından en az biri yazılabilir; ancak standart bir sinyal için ikisi birlikte önerilir.
+- Hızlı komut baloncukları formu doldurur, aramayı kullanıcı başlatır.
+- `Sinyalleri Yakala` düğmesi veya son arama/favori çipi aramayı sayfanın içinde çalıştırır; dış sekmeye otomatik yönlendirme yapmaz.
+- `Profili Aç / Mesaj At` bağlantısı ilgili profili yeni sekmede açar ve günlük görüntüleme sayacına yazılır.
+- Yedek moddaki **Yedek aramayı Google'da aç** bağlantısı yalnızca kullanıcı tıkladığında yeni sekme açar.
+
+### Günlük profil görüntüleme sınırı
+
+- Kayıtsız kullanıcı, aynı tarayıcıda günde en fazla **10 farklı profil** açabilir.
+- Aynı profile tekrar tıklamak kotayı artırmaz.
+- Sınır dolduğunda kartlardaki yeni profil bağlantıları engellenir ve şu uyarı gösterilir:
+
+  > Topluluk güvenliği için günlük profil görüntüleme sınırına ulaştınız. Yarın tekrar deneyebilir veya kendi sinyal kodunuzu ekleyerek topluluğa katılabilirsiniz.
+
+- Sayaç gece yarısı (yerel tarihe göre) sıfırlanır.
+- Bu sınır tamamen tarayıcı tarafında çalışır; geliştirici araçları veya site verilerini silmekle aşılabilir. Caydırıcı bir topluluk önlemidir, sunucu taraflı bir güvenlik kontrolü değildir.
+
+## Güvenlik ve kullanım ilkeleri
+
+### 1. Tersine doğrulama
+
+Protokolün temel güven modeli, etiketin kişi tarafından kendi profiline eklenmesidir. Başka birinin gönderisinde adınızın veya hesabınızın geçmesi sizin adınıza geçerli bir sinyal oluşturmaz. Google her tür herkese açık sayfayı dizine alabileceğinden, bulunan etiketin gerçekten hedef profilin biyografisinde olduğu kullanıcı tarafından kontrol edilmelidir. Kartlar bu doğrulamayı kolaylaştırır; yerine geçmez.
+
+### 2. Anında çıkış
+
+Sinyal kullanıcıya aittir. Etiket biyografiden kaldırıldığında protokoldeki sinyal kapatılmış olur. Ancak Google'ın dizini ve önbelleği hemen güncellenmeyebilir; eski bir arama sonucuna rastlanırsa profilin güncel hâli esas alınmalıdır.
+
+### 3. Güncellik
+
+`Son 30 gün` filtresi ölü veya terk edilmiş hesapları azaltmaya yardımcı olur; kesin bir aktiflik doğrulaması değildir.
+
+### 4. Spam yok, saygı var
+
+- Aynı sinyali veya mesajı tekrar tekrar göndermeyin.
+- Toplu mesaj, reklam, scraping veya izinsiz veri toplama amacıyla kullanmayın.
+- Telefon, e-posta ve açık adres gibi kişisel verileri etikete eklemeyin.
+- Karşı taraf ilgilenmiyorsa iletişimi sürdürmeyin.
+- Şüpheli veya üçüncü taraf sonuçlarını kaynak profilinde doğrulayın.
+- Günlük profil sınırını aşmak için tarayıcı verilerini silmek gibi yöntemlere başvurmayın.
+
+### 5. İstemci tarafı filtrelerin sınırı
+
+Spam filtresi, tekrar filtresi ve günlük profil sınırı tarayıcıda çalışır. Amaç, zararlı içeriği ve aşırı tıklamayı caydırmaktır. Yanlış pozitifler (geçerli bir profilin gizlenmesi) veya filtrelerin atlatılması mümkündür. Kritik doğrulama her zaman kaynak platformda yapılmalıdır.
+
+## Yerel veri ve gizlilik
+
+Sinyal'in sunucusu olmadığı için arama geçmişi, favoriler ve günlük profil sayacı yalnızca tarayıcının `localStorage` alanında tutulur:
+
+| Anahtar | İçerik | Sınır |
+|---|---|---|
+| `sinyal:recent-searches:v1` | Son arama kriterleri | 3 kayıt |
+| `sinyal:favorite-searches:v1` | Kaydedilen arama komutları | 6 kayıt |
+| `sinyal:profile-views:v1` | Bugün açılan farklı profiller | 10 profil / gün |
+
+- Kayıtlar başka bir tarayıcıya veya cihaza gönderilmez.
+- `Son Aramaların → Temizle` düğmesi yerel arama geçmişini siler.
+- Favoriler, ilgili çipin `×` düğmesiyle tek tek kaldırılabilir.
+- Tarayıcı site verilerini temizlemek tüm yerel kayıtları (arama geçmişi, favoriler ve günlük sayaç) siler.
+- `localStorage` engellenirse uygulama çalışmaya devam eder; arama/favori kayıtları kalıcı olmaz, günlük sınır ise oturum boyunca bellekte uygulanır.
+- Google araması başlatıldığında Google'ın kendi gizlilik koşulları ve çerez davranışı geçerli olur. Sinyal bu isteğe analitik veya takip kodu eklemez.
+
+## Dosya yapısı
+
+Depo kökü (`arasnebi/familyguard_web`) şu dosyalardan oluşur:
+
+```text
+familyguard_web/
+├── index.html                  # Arayüz, sonuç alanı, SEO/Open Graph etiketleri ve rehber
+├── style.css                   # Mobil öncelikli, koyu glassmorphism tasarım ve kart stilleri
+├── app.js                      # CONFIG, arama modları, kart üretimi, filtreler, kota ve yerel kayıtlar
+├── SETUP_CSE.md                # Google CSE kimliğini 3 dakikada oluşturma rehberi
+├── og-cover.png                # Sosyal medya paylaşım görseli (1200 × 630)
+├── favicon.svg                 # Site ikonu
+├── 404.html                    # Özel 404 sayfası (GitHub Pages otomatik kullanır)
+├── robots.txt                  # Arama motoru izinleri + sitemap adresi
+├── sitemap.xml                 # Site haritası
+├── CNAME                       # Özel alan adı: www.androforge.online
+├── .nojekyll                   # Jekyll işlemeyi kapatır (GitHub Pages için gerekli)
+├── .github/workflows/pages.yml # GitHub Actions ile Pages yayını
+└── README.md                   # Proje ve protokol dokümantasyonu
+```
+
+## Yerelde çalıştırma
+
+Derleme veya paket kurulumu gerekmez. Dosyaları bir klasöre koyup `index.html` dosyasını modern bir tarayıcıda açabilirsin. Clipboard API bazı tarayıcılarda yalnızca güvenli bağlamda çalıştığından ve CSE betiği HTTP üzerinden yüklendiğinden, en doğru test için küçük bir yerel HTTP sunucusu önerilir.
+
+Python kuruluysa proje klasöründe:
+
+```bash
+python -m http.server 8080
+```
+
+Windows'ta `python` komutu yoksa:
+
+```bash
+py -m http.server 8080
+```
+
+Ardından:
+
+```text
+http://localhost:8080
+```
+
+Node.js kullanan bir ortamda alternatif olarak:
+
+```bash
+npx serve .
+```
+
+`CONFIG` boşken arama yaptığında Yedek Arama Modu'nu görürsün; bu normaldir. Canlı kartlar için [SETUP_CSE.md](SETUP_CSE.md) rehberindeki adımları uygula.
+
+## GitHub Pages ile yayınlama
+
+Sinyal, `arasnebi/familyguard_web` deposunun **kök dizininden** yayınlanır ve `www.androforge.online` özel alan adını kullanır.
+
+### Mevcut kurulum
+
+| Bileşen | Değer |
+|---|---|
+| Depo | `arasnebi/familyguard_web` (`main` dalı) |
+| Yayın klasörü | `/` (kök) |
+| Yayın yöntemi | GitHub Actions — `.github/workflows/pages.yml` |
+| Özel alan adı | `www.androforge.online` (`CNAME`) |
+| Canlı adres | <https://www.androforge.online/> |
+| Apex yönlendirmesi | `androforge.online` → `https://www.androforge.online/` |
+
+`index.html` içindeki canonical, Open Graph ve Twitter görsel adresleri `https://www.androforge.online/` köküne göre ayarlıdır.
+
+### Güncelleme yayınlama
+
+1. Değişikliği `main` dalına gönder:
+
+   ```bash
+   git add -A
+   git commit -m "Sinyal: guncelleme"
+   git push origin main
+   ```
+
+2. GitHub'da **Actions → Deploy to GitHub Pages** iş akışının yeşil bitmesini bekle (genellikle 1–2 dakika).
+3. `https://www.androforge.online/` adresini sert yenileme (`Ctrl + F5`) ile aç.
+
+Alternatif olarak **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)** seçilebilir; ancak depodaki `pages.yml` iş akışı zaten Actions üzerinden yayın yapar, iki yöntemi aynı anda açık bırakma.
+
+### Canlı kartları etkinleştirme
+
+`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanına kendi Programmable Search Engine kimliğini yaz ve değişikliği `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+
+### Yayın geçmişi
+
+Depo kökü 17 Aralık 2026'da Sinyal ile değiştirildi. Önceki FamilyGuard & AndroForge tanıtım sitesi (HTML sayfaları, görseller, indirilebilir APK'lar) Git geçmişinde önceki commit'te durur; geri dönmek için o commit'e revert yeterlidir.
+
+Özel alan adı değiştirilirse canonical, `og:url`, `og:image`, `og:image:secure_url`, `twitter:image` ve `sitemap.xml` adresleri de yeni alan adına göre güncellenmelidir.
+
+## Özelleştirme
+
+### Renkler
+
+Ana renkler `style.css` dosyasının başındaki CSS değişkenlerindedir:
+
+```css
+--color-bg: #090d16;
+--color-blue: #38bdf8;
+--color-green: #10b981;
+```
+
+Platform kartı vurguları `style.css` içindeki `.signal-card[data-platform="..."]` ve `.platform-badge--...` kurallarından değiştirilebilir.
+
+### Arama ve CSE ayarları
+
+Tüm arama ayarları `app.js` içindeki `CONFIG` nesnesindedir:
+
+| Alan | Açıklama |
+|---|---|
+| `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). Element modu için zorunlu. |
+| `GOOGLE_API_KEY` | Custom Search JSON API anahtarı. Yalnızca JSON API erişimi olan projelerde doldurulur. |
+| `CSE_SCRIPT_URL` | Element betiğinin adresi. Varsayılan `https://cse.google.com/cse.js`. |
+| `MAX_DAILY_PROFILE_VIEWS` | Günlük farklı profil görüntüleme sınırı (varsayılan `10`). |
+| `RESULT_LIMIT` | İşlenecek en fazla sonuç sayısı (varsayılan `10`). |
+| `SEARCH_TIMEOUT_MS` | Arama zaman aşımı (varsayılan `12000` ms). |
+
+### Spam filtresi
+
+Spam kökleri `SPAM_STEMS`, ifadeleri `SPAM_PHRASES` sabitleriyle `app.js` içinde tanımlıdır. Yeni bir kelimeyi listeye eklemek için Türkçe karakterleri ASCII karşılığıyla yaz (filtre karşılaştırmayı ASCII küçük harfe çevirerek yapar). Filtre başlık ve özet metninde eşleşme arar.
+
+### Şehir ve ilgi alanı önerileri
+
+Otomatik tamamlama seçenekleri `index.html` içindeki `city-suggestions` ve `interest-suggestions` `<datalist>` alanlarından düzenlenir.
+
+### Platformlar
+
+Platform adları ve alan adları `app.js` içindeki `PLATFORMS` nesnesinde tanımlıdır. Yeni bir platform eklenirse `ALL_PLATFORM_QUERY`, `PLATFORM_BADGES`, `ICONS`, `RESERVED_SEGMENTS`, `HANDLE_FALLBACK`, `TURKISH_CHAR_CLASSES` (gerekiyorsa), `index.html` içindeki `<select>` seçenekleri ve CSE motorunun **Sites to search** listesi de güncellenmelidir.
+
+### Depolama sınırları
+
+Son arama ve favori sınırları `app.js` içindeki `LIMITS` nesnesinden değiştirilebilir. Günlük profil sınırı `CONFIG.MAX_DAILY_PROFILE_VIEWS` alanındadır.
+
+## Sınırlılıklar
+
+- Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine bağlıdır.
+- Google her profili veya biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
+- Yeni Programmable Search Engine'ler yalnızca eklenen alan adlarında (en fazla 50) arayabilir; "Search the entire web" yeni motorlarda kullanılamaz.
+- Custom Search JSON API yeni müşterilere kapalıdır ve mevcut erişim 1 Ocak 2027'de sona erecektir; uzun vadeli çözüm Element modudur.
+- Element modunda Google'ın ek bağlantı/reklam alanı sayfada görünebilir; Sinyal reklamları gizlemez.
+- Arama operatörleri biyografi alanını kesin olarak yalıtamaz. Üçüncü taraf gönderileri veya eski sayfalar sonuçlarda görünebilir.
+- Spam ve tekrar filtreleri istemci tarafında sezgisel çalışır; yanlış pozitif/negatif üretebilir.
+- Günlük 10 profil sınırı istemci tarafındadır ve tarayıcı verileri temizlenerek aşılabilir; sunucu taraflı bir güvenlik kontrolü değildir.
+- `Son 30 gün` filtresi hesap aktifliğini kanıtlamaz.
+- Sinyal kimlik, yaş veya niyet doğrulaması yapmaz. Çevrim içi tanışmalarda kaynak profili ve kişisel güvenlik kontrolü kullanıcıya aittir.
+- Sosyal medya platformlarının sayfalarını Google'a kapatması veya Google'ın operatör davranışını değiştirmesi arama kalitesini etkileyebilir.
+
+---
+
+**Sinyal'i yayına al, kodunu bırak ve bulunmayı seç.** Evrensel etiket: `#sinyal`

@@ -1,21 +1,45 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr">
 <head>
-<script>document.documentElement.classList.add('js')</script>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sayfa bulunamadı · AndroForge</title>
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sayfa bulunamadı · Sinyal</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#090d16">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main class="section"><div class="wrap" style="text-align:center;padding-top:60px">
-  <span class="eyebrow">404</span>
-  <h1>Bu sayfa <span style="color:var(--brand)">dövüldü</span> ama bulunamadı.</h1>
-  <p class="lead">Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.</p>
-  <div class="hero__cta" style="justify-content:center">
-    <a class="btn btn--brand" href="/">Ana sayfa</a>
-    <a class="btn btn--ghost" href="/iletisim.html">İletişim</a>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--blue"></span>
+    <span class="ambient-orb ambient-orb--green"></span>
+    <span class="ambient-grid"></span>
   </div>
-</div></main>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Sinyal ana sayfa">
+      <svg class="brand-signal" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="brand-signal__ring brand-signal__ring--outer" cx="24" cy="24" r="19"></circle>
+        <circle class="brand-signal__ring brand-signal__ring--inner" cx="24" cy="24" r="11"></circle>
+        <circle class="brand-signal__core" cx="24" cy="24" r="4.5"></circle>
+      </svg>
+      <span>Sinyal</span>
+    </a>
+    <span class="protocol-pill"><span aria-hidden="true"></span>#sinyal · açık protokol</span>
+  </header>
+
+  <main class="not-found">
+    <p class="eyebrow"><span aria-hidden="true"></span>404 · FREKANS KAYBI</p>
+    <h1>Bu frekansta sayfa yok.</h1>
+    <p>Aradığın sayfa taşınmış, adı değişmiş ya da hiç yayında olmamış olabilir. Sinyal avına ana sayfadan devam edebilirsin.</p>
+    <p class="not-found__actions">
+      <a class="results-action results-action--primary" href="/">Ana sayfaya dön</a>
+      <a class="results-action results-action--ghost" href="/#sinyal-birak">Kendi sinyalini bırak</a>
+    </p>
+  </main>
+
+  <footer class="footer">
+    <p><span class="footer-dot" aria-hidden="true"></span>Sinyal açık bir protokoldür.</p>
+  </footer>
 </body>
 </html>
