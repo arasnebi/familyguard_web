@@ -25,7 +25,7 @@
    * Hiçbiri dolu değilse veya istek başarısız olursa Yedek Arama Modu (Google Dork) devreye girer.
    */
   const CONFIG = {
-    GOOGLE_CSE_ID: "",
+    GOOGLE_CSE_ID: "4538487a101944674",
     GOOGLE_API_KEY: "",
     CSE_SCRIPT_URL: "https://cse.google.com/cse.js",
     MAX_DAILY_PROFILE_VIEWS: 10,
@@ -669,6 +669,15 @@
     elements.resultsExtra = document.getElementById("results-extra");
     elements.cseShell = document.getElementById("cse-shell");
     elements.cseResults = document.getElementById("sinyal-cse-results");
+    elements.community = document.getElementById("topluluk");
+    elements.feedbackForm = document.getElementById("feedback-form");
+    elements.feedbackName = document.getElementById("feedback-name");
+    elements.feedbackMessage = document.getElementById("feedback-message");
+    elements.feedbackCount = document.getElementById("feedback-count");
+    elements.feedbackCopy = document.getElementById("feedback-copy");
+    elements.feedbackStatus = document.getElementById("feedback-status");
+    elements.feedbackList = document.getElementById("feedback-list");
+    elements.feedbackRefresh = document.getElementById("feedback-refresh");
   }
 
   function init() {
@@ -678,6 +687,7 @@
     bindEvents();
     renderAll();
     updateQuotaUI();
+    initFeedback();
   }
 
   /* ------------------------------------------------------------------ *
@@ -1260,6 +1270,28 @@
     }
   }
 
+  /**
+   * Element API sonuç nesnesindeki `url` alanı Google'ın tıklama izleme yönlendirmesidir
+   * (google.com/url?q=...). Kartlarda ve profil eşleştirmede gerçek hedef adresi kullan.
+   */
+  function resolveElementUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    try {
+      const parsed = new URL(raw, window.location.href);
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      if (host === "google.com" || host.endsWith(".google.com")) {
+        const target = parsed.searchParams.get("q") || parsed.searchParams.get("url");
+        if (target && /^https?:\/\//i.test(target)) return target;
+        return "";
+      }
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+      return "";
+    } catch (error) {
+      return "";
+    }
+  }
+
   function setModePill(mode) {
     const safeMode = MODE_LABELS[mode] ? mode : "fallback";
     elements.resultsMode.hidden = false;
@@ -1452,12 +1484,15 @@
     copyButton.append(createIcon("copy"), document.createTextNode("Komutu kopyala"));
     actions.append(openLink, copyButton);
 
+    const setupNote = reason === "no-config" || reason === "invalid-cse-id"
+      ? "Canlı kartlar için app.js içindeki CONFIG alanına CSE kimliğini ekle. Kurulum: SETUP_CSE.md"
+      : "Google araması yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse ağını veya reklam engelleyicini kontrol et.";
     panel.append(
       iconWrap,
       createEl("h3", null, "Yedek Arama Modu devrede"),
       createEl("p", null, FALLBACK_MESSAGES[reason] || FALLBACK_MESSAGES.http),
       actions,
-      createEl("p", "results-message__note", "Canlı kartlar için app.js içindeki CONFIG alanına CSE kimliğini ekle. Kurulum: SETUP_CSE.md")
+      createEl("p", "results-message__note", setupNote)
     );
     elements.resultsGrid.replaceChildren(panel);
     elements.resultsExtra.replaceChildren();
@@ -1588,7 +1623,7 @@
     const raw = (Array.isArray(results) ? results : []).map(function (item) {
       return {
         title: (item && (item.titleNoFormatting || item.title)) || "",
-        url: (item && item.url) || "",
+        url: resolveElementUrl(item && item.url),
         snippet: (item && (item.contentNoFormatting || item.content)) || "",
         timestamp: extractResultTimestamp(item)
       };
@@ -1831,6 +1866,301 @@
     finishFallback(engine.reason, criteria, searchId);
   }
 
+  /* ------------------------------------------------------------------ *
+   * 3. AŞAMA — TOPLULUK DEFTERİ: YORUM VE ÖNERİ FORMU (GITHUB ISSUES)
+   * ------------------------------------------------------------------ */
+
+  const FEEDBACK = Object.freeze({
+    owner: "arasnebi",
+    repo: "familyguard_web",
+    maxLength: 500,
+    nameMax: 32,
+    cacheKey: "sinyal:feedback-cache:v1",
+    cacheTtlMs: 10 * 60 * 1000,
+    listLimit: 30,
+    types: {
+      yorum: { label: "Yorum", titlePrefix: "[Yorum]", issueLabel: "question" },
+      oneri: { label: "Öneri", titlePrefix: "[Öneri]", issueLabel: "enhancement" }
+    }
+  });
+
+  const feedbackState = { loading: false, loaded: false, observer: null, items: [] };
+
+  function getFeedbackFormValues() {
+    const checked = document.querySelector('input[name="feedback-type"]:checked');
+    const type = checked && Object.prototype.hasOwnProperty.call(FEEDBACK.types, checked.value) ? checked.value : "yorum";
+    const name = String(elements.feedbackName ? elements.feedbackName.value : "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, FEEDBACK.nameMax);
+    const message = String(elements.feedbackMessage ? elements.feedbackMessage.value : "")
+      .replace(/\r\n/g, "\n")
+      .trim()
+      .slice(0, FEEDBACK.maxLength);
+    return { type: type, name: name, message: message };
+  }
+
+  /** Yorum/öneriyi önceden doldurulmuş bir GitHub issue taslağına dönüştürür. */
+  function buildFeedbackIssueUrl(values) {
+    const type = values && Object.prototype.hasOwnProperty.call(FEEDBACK.types, values.type) ? values.type : "yorum";
+    const meta = FEEDBACK.types[type];
+    const name = String((values && values.name) || "").replace(/\s+/g, " ").trim().slice(0, FEEDBACK.nameMax) || "anonim";
+    const message = String((values && values.message) || "").replace(/\r\n/g, "\n").trim().slice(0, FEEDBACK.maxLength);
+    const headline = message.split("\n")[0].slice(0, 56).trim();
+    const title = meta.titlePrefix + (headline ? " " + headline : " Sinyal topluluk defteri");
+    const body = message + "\n\n---\nRumuz: " + name + "\nSinyal Topluluk Defteri üzerinden gönderildi.";
+    const params = new URLSearchParams();
+    params.set("title", title);
+    params.set("body", body);
+    params.set("labels", meta.issueLabel);
+    return "https://github.com/" + FEEDBACK.owner + "/" + FEEDBACK.repo + "/issues/new?" + params.toString();
+  }
+
+  function buildFeedbackPlainText(values) {
+    const type = values && Object.prototype.hasOwnProperty.call(FEEDBACK.types, values.type) ? values.type : "yorum";
+    const name = String((values && values.name) || "").replace(/\s+/g, " ").trim().slice(0, FEEDBACK.nameMax) || "anonim";
+    const message = String((values && values.message) || "").replace(/\r\n/g, "\n").trim().slice(0, FEEDBACK.maxLength);
+    return FEEDBACK.types[type].titlePrefix + " " + message + "\n\nRumuz: " + name + " · Sinyal Topluluk Defteri";
+  }
+
+  function setFeedbackStatus(message, tone) {
+    if (!elements.feedbackStatus) return;
+    elements.feedbackStatus.textContent = message || "";
+    elements.feedbackStatus.classList.toggle("is-warn", tone === "warn");
+  }
+
+  function updateFeedbackCounter() {
+    if (!elements.feedbackMessage || !elements.feedbackCount) return;
+    const length = elements.feedbackMessage.value.length;
+    elements.feedbackCount.textContent = length + " / " + FEEDBACK.maxLength;
+    elements.feedbackCount.classList.toggle("is-near", length >= FEEDBACK.maxLength - 50);
+  }
+
+  function openFeedbackIssue(url) {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }
+
+  function handleFeedbackSubmit(event) {
+    event.preventDefault();
+    const values = getFeedbackFormValues();
+    if (!values.message) {
+      setFeedbackStatus("Önce bir yorum veya öneri yaz.", "warn");
+      if (elements.feedbackMessage) elements.feedbackMessage.focus();
+      return;
+    }
+    const meta = FEEDBACK.types[values.type];
+    openFeedbackIssue(buildFeedbackIssueUrl(values));
+    setFeedbackStatus(meta.titlePrefix + " gönderin yeni sekmede GitHub’da açıldı. Paylaşımı tamamlamak için “Submit new issue” düğmesine bas.", "");
+    showToast("GitHub gönderi sayfası yeni sekmede açıldı.");
+  }
+
+  function handleFeedbackCopy() {
+    const values = getFeedbackFormValues();
+    if (!values.message) {
+      setFeedbackStatus("Kopyalamak için önce bir yorum veya öneri yaz.", "warn");
+      if (elements.feedbackMessage) elements.feedbackMessage.focus();
+      return;
+    }
+    copyWithFallback(buildFeedbackPlainText(values)).then(function (copied) {
+      if (copied) {
+        setFeedbackStatus("Yorumun panoya kopyalandı. İstediğin yerde paylaşabilirsin.", "");
+        showToast("Yorumun panoya kopyalandı.");
+      } else {
+        setFeedbackStatus("Panoya kopyalanamadı. Mesajı seçip elle kopyalayabilirsin.", "warn");
+      }
+    });
+  }
+
+  function getFeedbackApiUrl() {
+    return "https://api.github.com/repos/" + FEEDBACK.owner + "/" + FEEDBACK.repo + "/issues?state=all&per_page=" + FEEDBACK.listLimit + "&sort=created&direction=desc";
+  }
+
+  /** GitHub issue kaydını defter öğesine çevirir; yalnızca [Yorum]/[Öneri] başlıklarını kabul eder. */
+  function parseFeedbackIssue(issue) {
+    if (!issue || issue.pull_request) return null;
+    const title = String(issue.title || "").trim();
+    let type = "";
+    if (title.indexOf("[Yorum]") === 0) type = "yorum";
+    else if (title.indexOf("[Öneri]") === 0) type = "oneri";
+    else return null;
+
+    const body = String(issue.body || "").replace(/\r\n/g, "\n");
+    const marker = /(?:^|\n)\s*---\s*\n\s*Rumuz:\s*([^\n]*)/i.exec(body);
+    let message = body;
+    let name = "";
+    if (marker) {
+      message = body.slice(0, marker.index).trim();
+      name = String(marker[1] || "").trim().slice(0, FEEDBACK.nameMax);
+    } else {
+      message = body.trim();
+    }
+    if (!message) return null;
+
+    const safeName = name.replace(/[<>]/g, "").trim() || "anonim";
+    const htmlUrl = typeof issue.html_url === "string" && /^https:\/\/github\.com\//.test(issue.html_url) ? issue.html_url : "";
+
+    return {
+      id: Number.isFinite(issue.id) ? issue.id : 0,
+      type: type,
+      name: safeName,
+      message: message.slice(0, FEEDBACK.maxLength),
+      url: htmlUrl,
+      createdAt: typeof issue.created_at === "string" ? issue.created_at : ""
+    };
+  }
+
+  function formatFeedbackDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    try {
+      return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric" }).format(date);
+    } catch (error) {
+      return date.toISOString().slice(0, 10);
+    }
+  }
+
+  function readFeedbackCache() {
+    try {
+      const raw = window.localStorage.getItem(FEEDBACK.cacheKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items)) return null;
+      return {
+        fetchedAt: Number.isFinite(parsed.fetchedAt) ? parsed.fetchedAt : 0,
+        items: parsed.items.filter(function (item) {
+          return item && typeof item.message === "string" && typeof item.type === "string";
+        }).slice(0, FEEDBACK.listLimit)
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeFeedbackCache(items) {
+    try {
+      window.localStorage.setItem(FEEDBACK.cacheKey, JSON.stringify({ fetchedAt: Date.now(), items: items.slice(0, FEEDBACK.listLimit) }));
+    } catch (error) {
+      /* Depolama kapalıysa defter yine de bu oturumda görünür. */
+    }
+  }
+
+  function renderFeedbackItems(items) {
+    if (!elements.feedbackList) return;
+    elements.feedbackList.textContent = "";
+    if (!items.length) {
+      elements.feedbackList.appendChild(createEl("p", "feedback-empty", "Henüz yorum yok. İlk yorumu sen bırak."));
+      return;
+    }
+    items.forEach(function (item) {
+      const meta = FEEDBACK.types[item.type] || FEEDBACK.types.yorum;
+      const typeClass = item.type === "oneri" ? "oneri" : "yorum";
+      const card = createEl("article", "feedback-item");
+      const head = createEl("div", "feedback-item__head");
+      head.appendChild(createEl("span", "feedback-item__type feedback-item__type--" + typeClass, meta.label));
+      head.appendChild(createEl("span", "feedback-item__name", String(item.name || "anonim").slice(0, FEEDBACK.nameMax)));
+      const dateText = formatFeedbackDate(item.createdAt);
+      if (dateText) head.appendChild(createEl("span", "feedback-item__date", dateText));
+      card.appendChild(head);
+      card.appendChild(createEl("p", "feedback-item__text", String(item.message || "").slice(0, FEEDBACK.maxLength)));
+      if (item.url && /^https:\/\/github\.com\//.test(item.url)) {
+        const link = createEl("a", "feedback-item__link", "GitHub’da görüntüle →");
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.appendChild(link);
+      }
+      elements.feedbackList.appendChild(card);
+    });
+  }
+
+  function renderFeedbackError(message) {
+    if (!elements.feedbackList) return;
+    elements.feedbackList.textContent = "";
+    elements.feedbackList.appendChild(createEl("p", "feedback-empty feedback-empty--error", message));
+  }
+
+  function loadFeedback(options) {
+    const force = Boolean(options && options.force);
+    if (!elements.feedbackList || feedbackState.loading) return;
+
+    const cached = readFeedbackCache();
+    if (cached) {
+      renderFeedbackItems(cached.items);
+      feedbackState.items = cached.items;
+      feedbackState.loaded = true;
+      if (!force && Date.now() - cached.fetchedAt < FEEDBACK.cacheTtlMs) return;
+    }
+
+    feedbackState.loading = true;
+    if (elements.feedbackRefresh) {
+      elements.feedbackRefresh.disabled = true;
+      elements.feedbackRefresh.textContent = "Yükleniyor…";
+    }
+
+    fetch(getFeedbackApiUrl(), {
+      headers: { "Accept": "application/vnd.github+json" },
+      cache: "no-store"
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("github-http-" + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data)) throw new Error("github-shape");
+        const items = data.map(parseFeedbackIssue).filter(Boolean).slice(0, FEEDBACK.listLimit);
+        writeFeedbackCache(items);
+        renderFeedbackItems(items);
+        feedbackState.items = items;
+        feedbackState.loaded = true;
+      })
+      .catch(function () {
+        if (cached) return;
+        renderFeedbackError("Topluluk defteri şu an yüklenemedi. GitHub API’sine ulaşılamıyor olabilir; birkaç saniye sonra “Yenile”ye bas.");
+      })
+      .then(function () {
+        feedbackState.loading = false;
+        if (elements.feedbackRefresh) {
+          elements.feedbackRefresh.disabled = false;
+          elements.feedbackRefresh.textContent = "Yenile";
+        }
+      });
+  }
+
+  function initFeedback() {
+    if (!elements.feedbackForm || !elements.feedbackList) return;
+    updateFeedbackCounter();
+    elements.feedbackForm.addEventListener("submit", handleFeedbackSubmit);
+    if (elements.feedbackCopy) elements.feedbackCopy.addEventListener("click", handleFeedbackCopy);
+    if (elements.feedbackMessage) elements.feedbackMessage.addEventListener("input", updateFeedbackCounter);
+    if (elements.feedbackRefresh) {
+      elements.feedbackRefresh.addEventListener("click", function () { loadFeedback({ force: true }); });
+    }
+
+    if (elements.community && "IntersectionObserver" in window) {
+      feedbackState.observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          if (feedbackState.observer) {
+            feedbackState.observer.disconnect();
+            feedbackState.observer = null;
+          }
+          loadFeedback({});
+        });
+      }, { rootMargin: "280px 0px" });
+      feedbackState.observer.observe(elements.community);
+    } else {
+      loadFeedback({});
+    }
+  }
+
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
@@ -1843,9 +2173,12 @@
         return engine.mode === "json" ? buildApiUrl(criteria, engine) : "";
       },
       parseProfile: parseProfile,
+      resolveElementUrl: resolveElementUrl,
       findSpamTerm: findSpamTerm,
       processResults: processResults,
-      shuffle: shuffle
+      shuffle: shuffle,
+      buildFeedbackIssueUrl: buildFeedbackIssueUrl,
+      parseFeedbackIssue: parseFeedbackIssue
     };
   }
 

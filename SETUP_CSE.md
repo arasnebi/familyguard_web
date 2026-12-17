@@ -2,6 +2,8 @@
 
 Bu rehber, Sinyal'in arama sonuçlarını sitenin içinde **özel profil kartları** olarak göstermesi için ücretsiz bir Google Programmable Search Engine (CSE) kimliğini yaklaşık **3 dakikada** oluşturup `app.js` içindeki `CONFIG` alanına yapıştırmanı anlatır.
 
+> **Bu depodaki durum:** `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı zaten dolu (`4538487a101944674`) ve `GOOGLE_API_KEY` boştur; site CSE Element modunda çalışır. Bu rehber yalnızca motoru değiştirmek veya sıfırdan kendi kimliğini oluşturmak istersen gerekir.
+>
 > **Önemli güncel durum (Aralık 2026):** Google'ın resmî belgelerine göre **Custom Search JSON API yeni müşterilere kapalıdır** ve mevcut müşteriler için **1 Ocak 2027**'de durdurulacaktır. Bu nedenle Sinyal 2.0'da önerilen yol **CSE Element API**'dir: API anahtarı gerektirmez, ücretsizdir ve reklam desteklidir. JSON API desteği yalnızca hâlâ erişimi olan projeler için isteğe bağlı olarak korunmuştur.
 
 ---
@@ -170,6 +172,7 @@ https://customsearch.googleapis.com/customsearch/v1?key=...&cx=...&q=...&num=10&
 | Mod **Yedek Mod**, mesaj "CSE Element motoru başlatılamadı" | Motor kimliği veya site ayarları hatalı | `cx` değerini ve motorun **Sites to search** listesini kontrol et. |
 | Kart yerine boş durum mesajı | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
 | Reklam kutusu boş görünüyor | Google o sorgu için reklam döndürmemiş olabilir | Normaldir; organik sonuçlar Sinyal kartlarında gösterilir. |
+| Google "Lütfen robot olmadığınızı doğrulayın" doğrulaması gösteriyor | Aynı ağdan çok sık veya otomatik arama yapılmış | Bir süre bekleyip tekrar dene; normal kullanımda nadiren görülür. Doğrulama ekranı görülürken Sinyal 12 saniye sonra Yedek Arama Modu'na düşer. |
 
 ---
 

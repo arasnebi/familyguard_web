@@ -22,6 +22,8 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - [Arama motoru nasıl çalışır?](#arama-motoru-nasıl-çalışır)
 - [Güvenlik ve kullanım ilkeleri](#güvenlik-ve-kullanım-ilkeleri)
 - [Yerel veri ve gizlilik](#yerel-veri-ve-gizlilik)
+- [Kayıtsız ve anonim kullanım](#kayıtsız-ve-anonim-kullanım)
+- [Topluluk defteri (yorum ve öneri)](#topluluk-defteri-yorum-ve-öneri)
 - [Dosya yapısı](#dosya-yapısı)
 - [Yerelde çalıştırma](#yerelde-çalıştırma)
 - [GitHub Pages ile yayınlama](#github-pages-ile-yayınlama)
@@ -49,6 +51,9 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **Giriş spam koruması:** Bağlantı, e-posta, kullanıcı adı, telefon numarası, HTML ve arama operatörü gibi alanlar protokol etiketinden ayıklanır.
 - **İskelet yükleme:** Sonuçlar beklenirken "Sinyaller taranıyor…" nabız animasyonu ve iskelet kartlar gösterilir.
 - **Erişilebilir ve responsive:** Mobilde tek sütun, masaüstünde iki sütun kart ızgarası; klavye odakları, ARIA canlı bölgeleri ve azaltılmış hareket desteği içerir.
+- **Kayıtsız ve anonim kullanım:** Üyelik, Gmail, telefon numarası, şifre veya doğrulama yoktur; tüm sayfa hesap açmadan kullanılır.
+- **Zengin tanıtım:** Radar görselli hero, güven çipleri, **Ağa Katıl** adımları, platform kartları, gerçek arayüzden **Uygulama Önizlemesi** görseli ve **SSS** bölümü.
+- **Topluluk defteri:** Ziyaretçiler rumuzla yorum veya öneri yazar; gönderi önceden doldurulmuş GitHub Issues taslağına dönüşür, son kayıtlar GitHub API'den anonim okunur ve cihazda önbelleğe alınır.
 - **Harici kütüphane yok:** Saf HTML5, Modern CSS3 ve Vanilla JavaScript.
 
 ## #sinyal protokol standardı
@@ -227,6 +232,7 @@ Sinyal'in sunucusu olmadığı için arama geçmişi, favoriler ve günlük prof
 | `sinyal:recent-searches:v1` | Son arama kriterleri | 3 kayıt |
 | `sinyal:favorite-searches:v1` | Kaydedilen arama komutları | 6 kayıt |
 | `sinyal:profile-views:v1` | Bugün açılan farklı profiller | 10 profil / gün |
+| `sinyal:feedback-cache:v1` | Topluluk defteri kayıtlarının önbelleği | 30 kayıt / 10 dakika |
 
 - Kayıtlar başka bir tarayıcıya veya cihaza gönderilmez.
 - `Son Aramaların → Temizle` düğmesi yerel arama geçmişini siler.
@@ -234,6 +240,28 @@ Sinyal'in sunucusu olmadığı için arama geçmişi, favoriler ve günlük prof
 - Tarayıcı site verilerini temizlemek tüm yerel kayıtları (arama geçmişi, favoriler ve günlük sayaç) siler.
 - `localStorage` engellenirse uygulama çalışmaya devam eder; arama/favori kayıtları kalıcı olmaz, günlük sınır ise oturum boyunca bellekte uygulanır.
 - Google araması başlatıldığında Google'ın kendi gizlilik koşulları ve çerez davranışı geçerli olur. Sinyal bu isteğe analitik veya takip kodu eklemez.
+- Topluluk defteri açıldığında tarayıcı yalnızca `api.github.com` adresine anonim bir GET isteği yapar; bu istek GitHub'ın kendi gizlilik koşullarına tabidir.
+
+## Kayıtsız ve anonim kullanım
+
+Sinyal'in hiçbir üyelik sistemi yoktur. Sayfayı kullanmak için kayıt olmak, Gmail adresi, telefon numarası, şifre veya doğrulama kodu vermek gerekmez; arama yapmak, `#sinyal` etiketi üretmek ve topluluk defterine rumuzla yorum bırakmak tamamen anonimdir.
+
+- **Üyelik yok:** Hesap oluşturma veya giriş ekranı bulunmaz.
+- **Gmail / telefon istenmez:** Hiçbir form e-posta adresi ya da telefon numarası istemez.
+- **Veri toplama yok:** Analitik, takip pikseli veya reklam kimliği yoktur; arama geçmişi, favoriler ve günlük sayaç yalnızca cihazın `localStorage` alanında tutulur.
+- **Anonim ağa katılım:** `#sinyal [şehir] [ilgi alanı]` etiketini Instagram, X, Reddit veya Threads biyografine ekleyen herkes açık ağın parçası olur; sen de etiketi kullanarak ağa dahil olabilirsin.
+
+Sayfadaki tanıtım bölümleri bu ilkeleri görünür kılar: hero güven çipleri (`Kayıt yok`, `Gmail yok`, `Telefon yok`, `%100 anonim`), **Ağa Katıl** adımları, **Platformlar** kartları, gerçek arayüzden **Uygulama Önizlemesi** ve **SSS** bölümü.
+
+## Topluluk defteri (yorum ve öneri)
+
+`#topluluk` bölümü, ziyaretçilerin Sinyal hakkında yorum ve öneri paylaşabildiği bir defter içerir:
+
+- **Form:** İsteğe bağlı rumuz (32 karakter), tür seçimi (`Yorum` veya `Öneri`) ve en fazla 500 karakterlik mesaj.
+- **GitHub Issues köprüsü:** "GitHub'da Paylaş" düğmesi, mesajı önceden doldurulmuş bir issue taslağı açar (`[Yorum]` → `question`, `[Öneri]` → `enhancement` etiketiyle). Gönderiyi tamamlamak için ücretsiz bir GitHub hesabı gerekir; GitHub oturumu yoksa giriş sayfasına yönlendirir. Hesabı olmayanlar "Metni Kopyala" ile mesajı alabilir.
+- **Defter listesi:** `arasnebi/familyguard_web` deposundaki `[Yorum]` ve `[Öneri]` başlıklı issue'lar GitHub REST API üzerinden anahtarsız okunur, en fazla 30 kayıt gösterilir ve 10 dakika boyunca `localStorage` içinde önbelleğe alınır. "Yenile" düğmesi önbelleği atlayıp yeniden çeker.
+- **Güvenli çizim:** Tüm kayıtlar `textContent` ile düz metin olarak basılır; bağlantılar yalnızca `https://github.com/...` adresleri için oluşturulur.
+- **Boş durum:** Henüz kayıt yoksa "Henüz yorum yok. İlk yorumu sen bırak." mesajı görünür.
 
 ## Dosya yapısı
 
@@ -241,9 +269,12 @@ Depo kökü (`arasnebi/familyguard_web`) şu dosyalardan oluşur:
 
 ```text
 familyguard_web/
-├── index.html                  # Arayüz, sonuç alanı, SEO/Open Graph etiketleri ve rehber
-├── style.css                   # Mobil öncelikli, koyu glassmorphism tasarım ve kart stilleri
-├── app.js                      # CONFIG, arama modları, kart üretimi, filtreler, kota ve yerel kayıtlar
+├── index.html                  # Arayüz, tanıtım bölümleri, sonuç alanı, topluluk formu, SEO/OG etiketleri
+├── style.css                   # Mobil öncelikli, koyu glassmorphism tasarım, kart ve bölüm stilleri
+├── app.js                      # CONFIG, arama modları, kart üretimi, filtreler, kota, topluluk defteri
+├── assets/
+│   ├── hero-signal.svg         # Hero radar ve profil görseli (elle yazılmış SVG)
+│   └── app-preview.png         # Gerçek arayüzden sonuç ekranı görüntüsü (önizleme)
 ├── SETUP_CSE.md                # Google CSE kimliğini 3 dakikada oluşturma rehberi
 ├── og-cover.png                # Sosyal medya paylaşım görseli (1200 × 630)
 ├── favicon.svg                 # Site ikonu
@@ -252,7 +283,6 @@ familyguard_web/
 ├── sitemap.xml                 # Site haritası
 ├── CNAME                       # Özel alan adı: www.androforge.online
 ├── .nojekyll                   # Jekyll işlemeyi kapatır (GitHub Pages için gerekli)
-├── .github/workflows/pages.yml # GitHub Actions ile Pages yayını
 └── README.md                   # Proje ve protokol dokümantasyonu
 ```
 
@@ -284,7 +314,7 @@ Node.js kullanan bir ortamda alternatif olarak:
 npx serve .
 ```
 
-`CONFIG` boşken arama yaptığında Yedek Arama Modu'nu görürsün; bu normaldir. Canlı kartlar için [SETUP_CSE.md](SETUP_CSE.md) rehberindeki adımları uygula.
+`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı Sinyal'in Programmable Search Engine kimliğiyle dolu gelir; arama sonuçları Google Programmable Search Element API üzerinden sitenin içinde kart olarak listelenir. Google'a ulaşılamazsa, sonuç 12 saniye içinde gelmezse veya motor kimliği değiştirilirse Yedek Arama Modu devreye girer. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
 
 ## GitHub Pages ile yayınlama
 
@@ -296,7 +326,7 @@ Sinyal, `arasnebi/familyguard_web` deposunun **kök dizininden** yayınlanır ve
 |---|---|
 | Depo | `arasnebi/familyguard_web` (`main` dalı) |
 | Yayın klasörü | `/` (kök) |
-| Yayın yöntemi | GitHub Actions — `.github/workflows/pages.yml` |
+| Yayın yöntemi | Deploy from a branch — `main` / (root) |
 | Özel alan adı | `www.androforge.online` (`CNAME`) |
 | Canlı adres | <https://www.androforge.online/> |
 | Apex yönlendirmesi | `androforge.online` → `https://www.androforge.online/` |
@@ -313,14 +343,14 @@ Sinyal, `arasnebi/familyguard_web` deposunun **kök dizininden** yayınlanır ve
    git push origin main
    ```
 
-2. GitHub'da **Actions → Deploy to GitHub Pages** iş akışının yeşil bitmesini bekle (genellikle 1–2 dakika).
+2. GitHub Pages, **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)** ayarıyla her push'ta siteyi otomatik derler (genellikle 1–2 dakika).
 3. `https://www.androforge.online/` adresini sert yenileme (`Ctrl + F5`) ile aç.
 
-Alternatif olarak **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)** seçilebilir; ancak depodaki `pages.yml` iş akışı zaten Actions üzerinden yayın yapar, iki yöntemi aynı anda açık bırakma.
+Depoda ayrıca bir GitHub Actions iş akışı (`pages.yml`) yoktur; yayın yalnızca dal tabanlı Pages derlemesiyle yapılır.
 
-### Canlı kartları etkinleştirme
+### Canlı kartlar ve CSE kimliği
 
-`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanına kendi Programmable Search Engine kimliğini yaz ve değişikliği `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; `GOOGLE_API_KEY` boştur ve Element API kullanılır. Kimliği değiştirmek için yeni `cx` değerini bu alana yaz ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
 
 ### Yayın geçmişi
 
@@ -371,6 +401,28 @@ Platform adları ve alan adları `app.js` içindeki `PLATFORMS` nesnesinde tanı
 
 Son arama ve favori sınırları `app.js` içindeki `LIMITS` nesnesinden değiştirilebilir. Günlük profil sınırı `CONFIG.MAX_DAILY_PROFILE_VIEWS` alanındadır.
 
+### Topluluk defteri
+
+Defterin bağlı olduğu depo, karakter sınırları, önbellek süresi ve başlık önekleri `app.js` içindeki `FEEDBACK` sabitinde tanımlıdır:
+
+```js
+const FEEDBACK = Object.freeze({
+  owner: "arasnebi",
+  repo: "familyguard_web",
+  maxLength: 500,
+  nameMax: 32,
+  cacheKey: "sinyal:feedback-cache:v1",
+  cacheTtlMs: 10 * 60 * 1000,
+  listLimit: 30,
+  types: {
+    yorum: { label: "Yorum", titlePrefix: "[Yorum]", issueLabel: "question" },
+    oneri: { label: "Öneri", titlePrefix: "[Öneri]", issueLabel: "enhancement" }
+  }
+});
+```
+
+Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları listeler; diğer issue ve pull request'ler yok sayılır. Rumuz ve mesaj, GitHub kaydının gövdesindeki `---` / `Rumuz:` satırından ayrıştırılır.
+
 ## Sınırlılıklar
 
 - Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine bağlıdır.
@@ -384,6 +436,7 @@ Son arama ve favori sınırları `app.js` içindeki `LIMITS` nesnesinden değiş
 - `Son 30 gün` filtresi hesap aktifliğini kanıtlamaz.
 - Sinyal kimlik, yaş veya niyet doğrulaması yapmaz. Çevrim içi tanışmalarda kaynak profili ve kişisel güvenlik kontrolü kullanıcıya aittir.
 - Sosyal medya platformlarının sayfalarını Google'a kapatması veya Google'ın operatör davranışını değiştirmesi arama kalitesini etkileyebilir.
+- Topluluk defterine yeni yorum göndermek GitHub hesabı gerektirir; GitHub oturumu olmayan ziyaretçiler giriş sayfasına yönlendirilir ve yalnızca "Metni Kopyala" seçeneğini kullanabilir. Defter listesi kimlik doğrulamasız GitHub API'sine bağlıdır; IP başına saatlik istek sınırı aşılırsa kayıtlar önbellekten gösterilir veya "Yenile" ile tekrar denenir.
 
 ---
 

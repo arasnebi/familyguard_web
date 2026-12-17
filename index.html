@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sinyal — Açık Sosyal Keşif ve Arkadaşlık Protokolü</title>
-  <meta name="description" content="Kaydırma yok, form yok. #sinyal etiketiyle sosyal medyada şehrine ve ilgi alanına göre yeni insanlarla tanış. Sonuçlar sitede özel profil kartlarıyla listelenir; ücretsiz, açık ve backend'siz.">
-  <meta name="keywords" content="sinyal, #sinyal, sosyal keşif, arkadaşlık, açık protokol, instagram, x, reddit, threads">
+  <title>Sinyal — Kayıt Yok, Anonim Sosyal Keşif ve Arkadaşlık Protokolü</title>
+  <meta name="description" content="Kayıt yok, Gmail yok, telefon yok. #sinyal etiketini biyografine ekleyerek açık sosyal ağın parçası ol; şehrindeki ve ilgi alanındaki insanları anonim olarak keşfet. Ücretsiz, açık ve backend'siz.">
+  <meta name="keywords" content="sinyal, #sinyal, sosyal keşif, arkadaşlık, açık protokol, kayıtsız, anonim, telefon gerekmez, instagram, x, reddit, threads">
   <meta name="author" content="Sinyal">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#090d16">
@@ -16,8 +16,8 @@
   <meta property="og:locale" content="tr_TR">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sinyal">
-  <meta property="og:title" content="Sinyal — Kaydırma yok, form yok.">
-  <meta property="og:description" content="Sosyal medyada tanışmaya açık sinyalleri tek komutla yakala veya kendi #sinyal etiketini bir saniyede oluştur.">
+  <meta property="og:title" content="Sinyal — Kayıt yok, form yok, anonim keşif.">
+  <meta property="og:description" content="Üyelik, Gmail veya telefon numarası gerekmez. #sinyal etiketiyle biyografine sinyalini bırak, açık ağın parçası ol veya anonim olarak keşfet.">
   <meta property="og:url" content="https://www.androforge.online/">
   <meta property="og:image" content="https://www.androforge.online/og-cover.png">
   <meta property="og:image:secure_url" content="https://www.androforge.online/og-cover.png">
@@ -27,14 +27,70 @@
   <meta property="og:image:alt" content="Sinyal — Açık sosyal keşif ve arkadaşlık protokolü">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Sinyal — Kaydırma yok, form yok.">
-  <meta name="twitter:description" content="#sinyal etiketiyle şehrindeki ve ilgi alanındaki insanları sosyal medyada keşfet.">
+  <meta name="twitter:title" content="Sinyal — Kayıt yok, form yok, anonim keşif.">
+  <meta name="twitter:description" content="#sinyal etiketiyle şehrindeki ve ilgi alanındaki insanları kayıt olmadan keşfet; kendi etiketinle açık ağa katıl.">
   <meta name="twitter:image" content="https://www.androforge.online/og-cover.png">
   <meta name="twitter:image:alt" content="Sinyal — Açık sosyal keşif ve arkadaşlık protokolü">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Kayıt olmam, Gmail veya telefon numarası vermem gerekiyor mu?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hayır. Sinyal'de hesap, şifre, e-posta veya telefon doğrulaması yoktur. Sayfayı açtığın anda kayıtsız ve anonim olarak arama yapabilir, sinyal etiketi üretebilirsin."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sinyal etiketi nedir, bu ağın parçası nasıl olurum?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sinyal etiketi #sinyal [şehir] [ilgi alanı] biçimindedir. Üreticiyle kendi etiketini oluşturup Instagram, X, Reddit veya Threads biyografine eklediğinde açık ağa dahil olursun. Aynı şehri ve ilgi alanını arayanlar seni profil kartları arasında görür."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Aramalarım ve verilerim nerede saklanır?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının localStorage alanında saklanır. Sinyal'in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search'e iletilir."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sinyal ücretli mi?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Google Programmable Search Element modunda Google'ın ek bağlantıları görünebilir."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sinyalimden nasıl çıkarım?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Etiketi biyografinden veya gönderinden sildiğin an sinyalin kapanır. Arama motorunun dizini güncellemesi biraz sürebilir; önbellekteki eski kartları profilde kontrol edebilirsin."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Yorum ve önerilerimi nasıl paylaşırım?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sayfanın altındaki Topluluk Defteri formuna rumuzla yorum veya öneri yazabilirsin. Gönderdiğinde GitHub Issues sayfası önceden doldurulmuş olarak açılır; gönderiyi tamamlamak için ücretsiz bir GitHub hesabı gerekir."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#arama">Aramaya geç</a>
@@ -54,14 +110,42 @@
       </svg>
       <span>Sinyal</span>
     </a>
+    <nav class="topnav" aria-label="Sayfa bölümleri">
+      <a href="#nasil-calisir">Nasıl Çalışır</a>
+      <a href="#akis">Ağa Katıl</a>
+      <a href="#anonim">Anonim</a>
+      <a href="#platformlar">Platformlar</a>
+      <a href="#sss">SSS</a>
+      <a href="#topluluk">Topluluk</a>
+      <a class="topnav__cta" href="#arama">Sinyal Ara</a>
+    </nav>
     <span class="protocol-pill"><span aria-hidden="true"></span>#sinyal · açık protokol</span>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow"><span aria-hidden="true"></span>AÇIK SOSYAL KEŞİF</p>
-      <h1 id="hero-title">Tanışmak için<br><span>kaydırmana gerek yok.</span></h1>
-      <p class="hero-slogan">Kaydırma yok, form yok. Sosyal medyada tanışmaya açık sinyalleri tek komutla yakala.</p>
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span>AÇIK SOSYAL KEŞİF · KAYIT YOK</p>
+        <h1 id="hero-title">Tanışmak için<br><span>kaydırmana gerek yok.</span></h1>
+        <p class="hero-slogan">Kaydırma yok, form yok, üyelik yok. <code>#sinyal</code> etiketini biyografine bırak; şehrindeki ve ilgi alanındaki insanlarla aynı açık ağda buluş.</p>
+        <ul class="trust-chips" aria-label="Kayıtsız ve anonim kullanım avantajları">
+          <li>Kayıt yok</li>
+          <li>Gmail yok</li>
+          <li>Telefon yok</li>
+          <li>%100 anonim</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="cta-button cta-button--primary" href="#arama">
+            <span>Sinyalleri Yakala</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+          <a class="cta-button cta-button--ghost" href="#sinyal-birak">Sinyalini Bırak</a>
+        </div>
+        <p class="hero-note">Hesap açmadan, e-posta vermeden, uygulama indirmeden çalışır. Arama geçmişin ve favorilerin yalnızca bu cihazda saklanır.</p>
+      </div>
+      <figure class="hero-visual">
+        <img src="assets/hero-signal.svg" alt="Radar halkaları ortasında #sinyal izmir kahve etiketli bir profil kartı ve çevresinde aynı etiketle bulunan anonim profiller" width="720" height="560" decoding="async">
+      </figure>
     </section>
 
     <section class="search-panel glass" id="arama" aria-label="Sinyal arama motoru">
@@ -283,7 +367,159 @@
       </div>
     </section>
 
-    <details class="guide glass">
+    <section class="info-section" id="akis" aria-labelledby="akis-title">
+      <div class="section-head">
+        <p class="eyebrow"><span aria-hidden="true"></span>AĞA KATIL</p>
+        <h2 id="akis-title">Tek etiketle bu açık ağın parçası ol.</h2>
+        <p class="section-lead">Sinyal bir uygulama değil; sosyal medya biyografinde yaşayan açık bir protokoldür. Etiketi eklediğin an ağa dahil olursun, sildiğin an çıkarsın.</p>
+      </div>
+
+      <ol class="join-steps">
+        <li class="join-step glass">
+          <span class="join-step__num" aria-hidden="true">01</span>
+          <h3>Etiketini üret</h3>
+          <p>Şehrini ve ilgi alanını yaz. <code>#sinyal izmir kahve</code> gibi kişisel sinyalin saniyede hazır.</p>
+        </li>
+        <li class="join-step glass">
+          <span class="join-step__num" aria-hidden="true">02</span>
+          <h3>Biyografine yapıştır</h3>
+          <p>Etiketi Instagram, X, Reddit veya Threads profilinin biyografisine ya da herkese açık bir gönderine ekle.</p>
+        </li>
+        <li class="join-step glass">
+          <span class="join-step__num" aria-hidden="true">03</span>
+          <h3>Keşfedilmeye başla</h3>
+          <p>Aynı şehri ve ilgi alanını arayanlar seni “Yakalanan Sinyaller” listesinde özel profil kartınla görür.</p>
+        </li>
+        <li class="join-step glass">
+          <span class="join-step__num" aria-hidden="true">04</span>
+          <h3>Sen de keşfet</h3>
+          <p>Sen de aramayı çalıştır; kartlardaki bağlantı platformdaki gerçek profile gider. İletişimi platformın kendi kanalından kur.</p>
+        </li>
+      </ol>
+
+      <div class="join-band glass">
+        <div class="join-band__key">
+          <p class="join-band__label">AĞIN ANAHTARI</p>
+          <p class="join-band__title"><code>#sinyal izmir kahve</code></p>
+        </div>
+        <p class="join-band__copy">Bu etiketi taşıyan herkes aynı ağın parçasıdır: seni bulmak isteyen aynı şehri ve ilgi alanını arar, kartın karşısına çıkar. Başkası senin adına sinyal açamaz; çünkü etiket yalnızca senin biyografinde durur.</p>
+        <a class="cta-button cta-button--ghost" href="#sinyal-birak">Etiketini Üret</a>
+      </div>
+    </section>
+
+    <section class="info-section" id="anonim" aria-labelledby="anonim-title">
+      <div class="section-head">
+        <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>KAYITSIZ VE ANONİM</p>
+        <h2 id="anonim-title">Ne kayıt, ne Gmail, ne telefon numarası.</h2>
+        <p class="section-lead">Sinyal’i kullanmak için tek bir bilgi bile vermene gerek yok. Şifre yok, doğrulama kodu yok, üyelik yok: sayfa açıldığı an kullanmaya başlarsın.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card glass">
+          <span class="feature-card__icon ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="3"></rect><path d="M8 11V8a4 4 0 0 1 7.5-2"></path><path d="M12 15v2"></path></svg>
+          </span>
+          <h3>Kayıt ekranı yok</h3>
+          <p>Hesap oluşturman, şifre belirlemen veya doğrulama e-postası onaylaman gerekmez. Sayfayı açtığın an arama yapabilirsin.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="feature-card__icon ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"></rect><path d="m4.5 7.5 7.5 5.5 7.5-5.5"></path><path d="M4 20 20 4"></path></svg>
+          </span>
+          <h3>Gmail ve telefon istenmez</h3>
+          <p>Ne e-posta adresi ne telefon numarası ne de doğrulama kodu isteriz. Kayıt formu hiç yok; istediğin kadar anonim kalırsın.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="feature-card__icon ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z"></path><circle cx="12" cy="12" r="2.6"></circle><path d="M4 20 20 4"></path></svg>
+          </span>
+          <h3>İz bırakmayan kullanım</h3>
+          <p>Arama yaparken adını, e-postanı veya telefonunu istemeyiz. Topluluk defterine rumuzla yazabilir, hiçbir alanı doldurmak zorunda kalmazsın.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="feature-card__icon ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="17" rx="3"></rect><path d="M10 17.5h4"></path><path d="M9.5 7.5h5M9.5 11h5"></path></svg>
+          </span>
+          <h3>Veriler bu cihazda kalır</h3>
+          <p>Son aramaların, favorilerin ve günlük profil sayacın tarayıcının kendi depolamasında tutulur. Sinyal’in sunucusu veya veritabanı yoktur; arama sorguları sonuçlar için Google Programmable Search’e iletilir.</p>
+        </article>
+      </div>
+
+      <aside class="anon-callout glass">
+        <span class="anon-callout__badge">%100 anonim</span>
+        <p>Kayıt olmadan arayabilir, etiket üretebilir, sinyalini biyografine ekleyebilir ve <a href="#topluluk">topluluk defterine</a> rumuzla yorum bırakabilirsin. Sitenin hiçbir yerinde ad, Gmail adresi ya da telefon numarası istenmez.</p>
+      </aside>
+    </section>
+
+    <section class="info-section" id="platformlar" aria-labelledby="platformlar-title">
+      <div class="section-head">
+        <p class="eyebrow"><span aria-hidden="true"></span>PLATFORMLAR</p>
+        <h2 id="platformlar-title">Dört platform, tek etiket.</h2>
+        <p class="section-lead">Sinyal etiketi Instagram, X, Reddit ve Threads profillerinde çalışır. Biyografine uygun olanı ekle; arama motoru herkese açık dizini tarar.</p>
+      </div>
+
+      <div class="platform-grid">
+        <article class="platform-card glass">
+          <span class="platform-card__icon platform-card__icon--instagram ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"></circle></svg>
+          </span>
+          <h3>Instagram</h3>
+          <p>Biyografine veya gönderi açıklamana <code>#sinyal istanbul kahve</code> yaz; profil kartın keşif aramasında çıksın.</p>
+          <span class="platform-card__tag">Biyografi · gönderi</span>
+        </article>
+        <article class="platform-card glass">
+          <span class="platform-card__icon platform-card__icon--x ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4l14 16M19 4 5 20"></path></svg>
+          </span>
+          <h3>X / Twitter</h3>
+          <p>Profil biyografine <code>#sinyal ankara konser</code> ekle; gönderilerin de dizin taramasına dahil olur.</p>
+          <span class="platform-card__tag">Biyografi · gönderi</span>
+        </article>
+        <article class="platform-card glass">
+          <span class="platform-card__icon platform-card__icon--reddit ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.2" r="7"></circle><circle cx="9.2" cy="12.2" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="12.2" r="1.1" fill="currentColor" stroke="none"></circle><path d="M9.2 15.4c1.7 1.4 3.9 1.4 5.6 0"></path><path d="M12 6.3 13 3.4l3 1"></path><circle cx="16.4" cy="4.5" r=".9"></circle></svg>
+          </span>
+          <h3>Reddit</h3>
+          <p>Profil açıklamana ya da ilgili topluluğa yazdığın herkese açık gönderiye <code>#sinyal izmir kitap</code> ekle.</p>
+          <span class="platform-card__tag">Profil · gönderi</span>
+        </article>
+        <article class="platform-card glass">
+          <span class="platform-card__icon platform-card__icon--threads ui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.7 11.2c-.3-2.8-1.8-4.3-4.3-4.3-2.8 0-4.9 2.2-4.9 5.1 0 2.9 2 5 4.8 5 2.1 0 3.8-1.1 4.4-2.8.5-1.3.1-2.6-1-3.2-1.1-.6-2.6-.3-3.4.6"></path><path d="M15.6 10.4c.5 3.8.2 5.8-.8 6.9-1.1 1.2-2.8 1.4-4.2.8"></path></svg>
+          </span>
+          <h3>Threads</h3>
+          <p>Biyografine <code>#sinyal eskisehir yürüyüş</code> yaz; sohbet ve etkinlik sinyallerin listelenmeye başlasın.</p>
+          <span class="platform-card__tag">Biyografi · gönderi</span>
+        </article>
+      </div>
+
+      <p class="platform-note">Sinyal, bu platformların resmi bir ürünü değildir. Sonuçlar yalnızca herkese açık dizin kayıtlarından derlenir; karttaki profili platformda doğrulamak sana kalır.</p>
+    </section>
+
+    <section class="info-section" id="onizleme" aria-labelledby="onizleme-title">
+      <div class="section-head">
+        <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>UYGULAMAYA BAK</p>
+        <h2 id="onizleme-title">Sinyal araması nasıl görünüyor?</h2>
+        <p class="section-lead">Aşağıdaki görüntü gerçek arayüzden: Google sonuçları özel profil kartlarına dönüşür, spam elenir ve günlük kullanım sayacı görünür.</p>
+      </div>
+
+      <figure class="preview-window glass">
+        <div class="preview-chrome" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <p>www.androforge.online</p>
+        </div>
+        <img src="assets/app-preview.png" alt="Sinyal arama sonuç ekranı: İzmir kahve sinyali için yakalanan profil kartları ve günlük kota göstergesi" width="1060" height="1156" loading="lazy" decoding="async">
+      </figure>
+
+      <ul class="preview-points">
+        <li><strong>Yakalanan Sinyaller:</strong> platform, kullanıcı adı, biyografi özeti ve doğrulanmış profil bağlantısı.</li>
+        <li><strong>Spam filtresi:</strong> bahis, reklam ve iletişim bilgisi içeren kartlar otomatik olarak elenir.</li>
+        <li><strong>Günlük 10 profil sınırı:</strong> kayıtsız kullanımda bu cihazda günde en fazla 10 farklı profil açılabilir.</li>
+        <li><strong>Yedek mod:</strong> Google yanıt vermezse Google Dork bağlantısı tek tıkla yeni sekmede açılır.</li>
+      </ul>
+    </section>
+
+    <details class="guide glass" id="nasil-calisir">
       <summary>
         <span class="guide-summary__icon" aria-hidden="true">?</span>
         <span class="guide-summary__text">
@@ -336,17 +572,136 @@
         </aside>
       </div>
     </details>
+
+    <section class="info-section" id="sss" aria-labelledby="sss-title">
+      <div class="section-head">
+        <p class="eyebrow"><span aria-hidden="true"></span>SIKÇA SORULANLAR</p>
+        <h2 id="sss-title">Aklındaki sorular.</h2>
+        <p class="section-lead">Kayıt, gizlilik, sinyal etiketi ve topluluk defteriyle ilgili en çok merak edilenler.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item glass">
+          <summary>Kayıt olmam, Gmail veya telefon numarası vermem gerekiyor mu?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Hayır. Sinyal’de hesap, şifre, e-posta veya telefon doğrulaması yoktur. Sayfayı açtığın anda kayıtsız ve anonim olarak arama yapabilir, sinyal etiketi üretebilirsin.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Sinyal etiketi nedir, bu ağın parçası nasıl olurum?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Etiket <code>#sinyal [şehir] [ilgi alanı]</code> biçimindedir. Üreticiyle kendi etiketini oluşturup Instagram, X, Reddit veya Threads biyografine eklediğinde açık ağa dahil olursun. Aynı şehri ve ilgi alanını arayanlar seni “Yakalanan Sinyaller” kartları arasında görür; sen de aynı komutla başkalarını keşfedebilirsin.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Aramalarım ve verilerim nerede saklanır?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının <code>localStorage</code> alanında saklanır. Sinyal’in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search’e iletilir.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Sinyal ücretli mi?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Google Programmable Search Element modunda Google’ın ek bağlantıları görünebilir.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Sinyalimden nasıl çıkarım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Etiketi biyografinden veya gönderinden sildiğin an sinyalin kapanır. Arama motorunun dizini güncellemesi biraz sürebilir; önbellekteki eski kartları profilde kontrol edebilirsin.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Neden bazen “Yedek Mod” görünüyor veya sonuç az çıkıyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Google bazen kısa süreli doğrulama isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Bu durumda Sinyal, Google Dork bağlantısını tek tıkla açman için Yedek Mod’a geçer. Birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Yorum ve önerilerimi nasıl paylaşırım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Sayfanın altındaki <a href="#topluluk">Topluluk Defteri</a> formuna rumuzla yorum veya öneri yaz. Gönderdiğinde GitHub Issues sayfası önceden doldurulmuş olarak yeni sekmede açılır; paylaşımı tamamlamak için ücretsiz bir GitHub hesabı gerekir. Hesabın yoksa “Metni Kopyala” ile mesajını alabilirsin.</p></div>
+        </details>
+        <details class="faq-item glass">
+          <summary>Kötüye kullanım nasıl engelleniyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Sonuçlar otomatik spam filtresinden geçirilir, aynı profil tekrar tekrar listelenmez ve bu cihazda günde en fazla 10 farklı profil açılabilir. Sinyal etiketi yalnızca kendi biyografine eklenerek kullanılabildiği için tersine doğrulama geçerliliğini korur.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="community glass" id="topluluk" aria-labelledby="topluluk-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>TOPLULUK DEFTERİ</p>
+          <h2 id="topluluk-title">Yorumunu ve önerini bırak.</h2>
+        </div>
+        <span class="duration-pill">Rumuzla, anonim</span>
+      </div>
+      <p class="community-lead">Sinyal hakkındaki düşünceni veya geliştirme önerini yaz. Gönderdiğinde GitHub Issues sayfası önceden doldurulmuş olarak yeni sekmede açılır; paylaşımı tamamlamak için ücretsiz bir GitHub hesabı gerekir. Hesabın yoksa mesajını kopyalayıp saklayabilirsin.</p>
+
+      <div class="community-layout">
+        <form class="feedback-form" id="feedback-form" novalidate>
+          <div class="field">
+            <label for="feedback-name">Rumuz <span class="feedback-optional">isteğe bağlı</span></label>
+            <input id="feedback-name" type="text" maxlength="32" placeholder="örn. izmir_gezgini" autocomplete="off">
+          </div>
+
+          <fieldset class="feedback-type">
+            <legend>Gönderi türü</legend>
+            <div class="feedback-type__options">
+              <label>
+                <input type="radio" name="feedback-type" value="yorum" checked>
+                <span>Yorum</span>
+              </label>
+              <label>
+                <input type="radio" name="feedback-type" value="oneri">
+                <span>Öneri</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="feedback-message">Mesajın</label>
+            <textarea id="feedback-message" rows="4" maxlength="500" placeholder="Sinyal hakkında ne düşünüyorsun? Hangi özellik eklenmeli?" required></textarea>
+            <p class="feedback-counter" id="feedback-count">0 / 500</p>
+          </div>
+
+          <p class="feedback-hint">Mesajın herkese açık bir GitHub kaydı olarak paylaşılır; telefon, e-posta veya adres gibi kişisel bilgiler yazma.</p>
+
+          <div class="feedback-actions">
+            <button class="search-submit feedback-submit" type="submit">
+              <span>GitHub’da Paylaş</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M19 5l-8 8"></path><path d="M11 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4"></path></svg>
+            </button>
+            <button class="feedback-copy" id="feedback-copy" type="button">Metni Kopyala</button>
+          </div>
+          <p class="form-feedback" id="feedback-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="feedback-board" aria-label="Topluluk defteri kayıtları">
+          <div class="feedback-board__head">
+            <div>
+              <h3>Topluluk Defteri</h3>
+              <p>Son yorumlar ve öneriler · GitHub Issues</p>
+            </div>
+            <button class="feedback-refresh" id="feedback-refresh" type="button">Yenile</button>
+          </div>
+          <div class="feedback-list" id="feedback-list" aria-live="polite">
+            <p class="feedback-empty">Defter yükleniyor…</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
-    <p><span class="footer-dot" aria-hidden="true"></span>Sinyal açık bir protokoldür.</p>
-    <p>Sunucu yok · Üyelik yok · Takip yok · Verilerin bu cihazda kalır.</p>
-    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Element modunda Google ek bağlantıları reklam içerebilir.</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-tagline"><span class="footer-dot" aria-hidden="true"></span>Sinyal açık bir protokoldür.</p>
+        <p>Sunucu yok · Üyelik yok · Takip yok · Verilerin bu cihazda kalır.</p>
+      </div>
+      <nav class="footer-links" aria-label="Alt bilgi bağlantıları">
+        <a href="#arama">Sinyal Ara</a>
+        <a href="#sinyal-birak">Sinyal Bırak</a>
+        <a href="#akis">Ağa Katıl</a>
+        <a href="#platformlar">Platformlar</a>
+        <a href="#sss">SSS</a>
+        <a href="#topluluk">Topluluk</a>
+      </nav>
+    </div>
+    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Element modunda Google ek bağlantıları reklam içerebilir. Sinyal; Instagram, X, Reddit veya Threads’in resmi bir ürünü değildir.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript>
-    <div class="noscript">Sinyal’in arama derleyicisi ve etiket üreticisi için JavaScript gerekir. Bu sayfa herhangi bir veriyi bir sunucuya göndermez.</div>
+    <div class="noscript">Sinyal’in arama derleyicisi, etiket üreticisi ve topluluk defteri için JavaScript gerekir. Sinyal’in kendi sunucusu yoktur; sayfa sizi izlemez.</div>
   </noscript>
 </body>
 </html>
