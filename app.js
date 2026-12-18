@@ -1589,6 +1589,17 @@
   }
 
   /**
+   * Widget çalışırken Google, gcse-searchresults-only div'ini aynı id ile yeni bir
+   * düğümle değiştirebilir (init anındaki referans DOM'dan çıkar). Kabı her seferinde
+   * canlı DOM'dan bul; bulunamazsa init'teki referansa düş.
+   */
+  function getCseResultsHost() {
+    const live = document.getElementById("sinyal-cse-results");
+    if (live) return live;
+    return elements.cseResults || null;
+  }
+
+  /**
    * Sonuçları DOM'dan okur. `resultNodes` rendered callback'inin bu aramaya ait
    * verdiği sonuç düğümleridir; verilmezse gizli kaptaki .gsc-webResult.gsc-result
    * düğümleri taranır.
@@ -1607,9 +1618,12 @@
           for (let i = 0; i < found.length; i += 1) nodes.push(found[i]);
         }
       });
-    } else if (elements.cseResults) {
-      const found = elements.cseResults.querySelectorAll(".gsc-webResult.gsc-result");
-      for (let i = 0; i < found.length; i += 1) nodes.push(found[i]);
+    } else {
+      const host = getCseResultsHost();
+      if (host) {
+        const found = host.querySelectorAll(".gsc-webResult.gsc-result");
+        for (let i = 0; i < found.length; i += 1) nodes.push(found[i]);
+      }
     }
 
     const unique = [];
@@ -1625,7 +1639,7 @@
 
   /** Google'ın "sonuç yok" DOM işareti gizli kapta var mı? */
   function hasRenderedNoResults() {
-    const host = elements.cseResults;
+    const host = getCseResultsHost();
     if (!host) return false;
     if (host.querySelector(".gs-no-results-result")) return true;
     const text = normalizeForCompare(host.textContent || "");
@@ -2179,7 +2193,7 @@
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "3.1.0",
+      version: "3.1.1",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildElementQuery: buildElementQuery,
