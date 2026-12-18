@@ -2293,6 +2293,108 @@ main {
   white-space: nowrap;
 }
 
+/* CSE Element yalnızca veri kaynağıdır: Google'ın kendi arayüzü (sekmeler,
+   sayfalama, reklamlar, overlay paneli ve beyaz modal perdesi) hiç görünmez.
+   Sonuçları Sinyal kartları ve boş durum paneli çizer. */
+.cse-shell {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  background: none !important;
+  pointer-events: none;
+}
+
+.cse-shell__label {
+  display: none !important;
+}
+
+.cse-results-host {
+  min-width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.cse-results-host .gsc-modal-background-image,
+.cse-results-host .gsc-results-wrapper-overlay,
+.cse-results-host .gsc-results-wrapper-nooverlay,
+.cse-results-host .gsc-results-close-btn,
+.cse-results-host iframe {
+  display: none !important;
+}
+
+.cse-results-host .gsc-control-cse,
+.cse-results-host .gsc-control-wrapper-cse {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-family: inherit !important;
+}
+
+.cse-results-host .gsc-results-wrapper-overlay,
+.cse-results-host .gsc-results-wrapper-nooverlay {
+  background: transparent !important;
+}
+
+.cse-results-host .gsc-webResult.gsc-result,
+.cse-results-host .gsc-results .gsc-result,
+.cse-results-host .gsc-results .gsc-imageResult {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+  background: transparent !important;
+}
+
+.cse-results-host .gs-title,
+.cse-results-host .gs-title b,
+.cse-results-host .gs-title:link,
+.cse-results-host .gs-title:visited {
+  color: var(--color-blue-soft) !important;
+}
+
+.cse-results-host .gs-snippet,
+.cse-results-host .gsc-table-result {
+  color: var(--color-muted) !important;
+}
+
+.cse-results-host .gsc-url-top,
+.cse-results-host .gs-visibleUrl,
+.cse-results-host .gs-visibleUrl-short,
+.cse-results-host .gsc-result-info,
+.cse-results-host .gsc-orderby {
+  color: var(--color-dim) !important;
+}
+
+.cse-results-host .gsc-above-wrapper-area {
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+.cse-results-host .gsc-results-close-btn {
+  filter: invert(1);
+}
+
+.cse-results-host .gsc-adBlock,
+.cse-results-host .gsc-adBlockVertical {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+  background: transparent !important;
+}
+
+/* Güvenlik ağı: Google overlay modalı beklenmedik biçimde sayfa gövdesine eklense
+   bile beyaz perde, panel veya gövde kaydırma kilidi oluşamaz. */
+.gsc-modal-background-image,
+.gsc-results-wrapper-overlay,
+.gsc-results-close-btn {
+  display: none !important;
+}
+
+body.gsc-overflow-hidden {
+  overflow: auto !important;
+}
+
 @media (min-width: 560px) {
   .signal-card {
     padding: 19px;

@@ -8,7 +8,7 @@ Sinyal; Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram ve You
 
 1. Şehir, ilgi alanı, platform ve zaman filtresinden gelişmiş bir arama komutu derler.
 2. Kullanıcının biyografisine ekleyeceği standart `#sinyal` kodunu tarayıcı içinde üretir.
-3. Eşleşen herkese açık profilleri Google Custom Search JSON API üzerinden sitenin içinde özel profil kartları olarak listeler.
+3. Eşleşen herkese açık profilleri Google Programmable Search üzerinden sitenin içinde özel profil kartları olarak listeler.
 
 Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun kendi kanalları üzerinden yürür. Sinyal hiçbir kullanıcı hesabı, mesaj veya profil verisi barındırmaz.
 
@@ -32,9 +32,9 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 
 ## Özellikler
 
-- **Sunucusuz:** Backend, veritabanı veya build adımı gerektirmez. Arama, Google Custom Search JSON API'ye doğrudan tarayıcıdan yapılan bir `fetch` isteğiyle çalışır; günlük ücretsiz kota (mevcut müşteriler için 100 sorgu/gün) tüm ziyaretçilerle paylaşılır.
-- **Site içi sonuçlar:** Arama butonu `https://customsearch.googleapis.com/customsearch/v1` adresine JSON isteği gönderir; dönen `items` dizisi dış sekmeye yönlendirmeden **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listelenir.
-- **Google Custom Search JSON API:** HTML Element widget'ı, `cse.js` betiği veya `window.__gcse` köprüsü yoktur. `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` ve `CONFIG.GOOGLE_API_KEY` değerleriyle doğrudan JSON API çağrılır; kota aşımında kullanıcıya özel bilgilendirme paneli gösterilir.
+- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Arama için ücretsiz bir Google Programmable Search Engine kimliği (`cx`) yeterlidir; API anahtarı gerekmez.
+- **Site içi sonuçlar:** Arama butonu sayfaya gömülü `gcse-searchresults-only` widget'ını tetikler; Google sonuçları gizli kabın DOM'una çizer, Sinyal bu düğümleri (`a.gs-title`, `data-ctorig`, `.gs-snippet`) okuyup dış sekmeye yönlendirmeden **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listeler.
+- **Gizli CSE Element widget'ı (DOM okuma):** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı gizli bir kapta çalıştırılır; JSON API veya API anahtarı yoktur. Google'ın kendi arayüzü CSS ile görünmez yapılır, kartlar `rendered` callback'inin verdiği sonuç düğümlerinden okunur.
 - **Sekiz platform:** Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram, YouTube veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
 - **81 il listesi:** Şehir önerileri Türkiye'nin 81 ilini eksiksiz içerir (İzmit takma adıyla birlikte 82 seçenek); aynı liste kod üreticisinin şehir alanında da açılır.
 - **Geniş etiket listesi:** İlgi alanı önerilerinde 40'tan fazla etiket vardır; `aşk arıyorum`, `sevgili arıyorum`, `arkadaş arıyorum` gibi 30 arayış ifadesi ile `kahve`, `konser`, `kitap` gibi ilgi alanları bir arada sunulur.
@@ -43,7 +43,7 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
 - **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sayaç 10/10'a ulaştığında uyarı kutusu görünür (varsayılan olarak gizlidir).
 - **Sonuç karıştırma:** Eşleşen sonuçların sırası her aramada hafifçe karıştırılır; aynı profillerin sürekli en üstte çıkması engellenir.
-- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi JSON API isteğine `dateRestrict=d30`, dış Google bağlantısına `&tbs=qdr:m` ekler.
+- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Element widget sorgusuna `after:YYYY-MM-DD`, dış Google bağlantısına `&tbs=qdr:m` ekler.
 - **Türkçe normalizasyon:** `İzmir → izmir`, `Eskişehir → eskisehir`, `koşu → kosu` gibi ASCII uyumlu protokol etiketleri üretir.
 - **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller; kopyalanan metnin sonuna marka adresi (`| androforge.online`) eklenir.
 - **Niyet rozetleri:** `Sohbet & Kahve`, `Etkinlik & Konser`, `Spor & Yürüyüş` rozetleri koda eklenebilir.
@@ -112,19 +112,17 @@ Uygulamanın normalizasyon davranışı:
 
 ## Arama modu ve kurulum
 
-Sinyal 3.0 tek bir arama yolu kullanır: Google Custom Search JSON API.
+Sinyal 3.1 tek bir arama yolu kullanır: Google Programmable Search Engine'in resmi HTML Element widget'ı (gizli kap + DOM okuma).
 
-- İstek adresi: `https://customsearch.googleapis.com/customsearch/v1`.
-- Sorgu parametreleri: `key`, `cx`, `q`, `num=10`, `hl=tr`, `safe=active`; `Son 30 gün` seçilirse `dateRestrict=d30`.
-- Sonuçlar `fetch()` ile JSON olarak alınır (`credentials: "omit"`, `cache: "no-store"`), `CONFIG.SEARCH_TIMEOUT_MS` (varsayılan `12000` ms) dolunca `AbortController` ile iptal edilir.
-- `items` dizisi kart hattına aktarılır; HTML Element widget'ı, `cse.js` betiği veya `window.__gcse` köprüsü kullanılmaz.
-- Hata sınıflandırması: günlük kota → **"Google arama kotası doldu."**; dakika/hız sınırı → **"Arama hızı sınırı aşıldı."**; anahtar/yetki hatası → **"Arama servisine erişilemedi."**; eksik yapılandırma → **"Arama yapılandırması eksik."**; zaman aşımı/ağ → **"Sonuçlar şu an alınamadı."**
+- `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
+- Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-overlayResults="false">` yer alır; kap `.cse-shell` ile görünmez (1×1 px, kırpık) tutulur.
+- Arama butonuna basıldığında `google.search.cse.element.getElement("sinyal-results").execute(sorgu)` çağrılır.
+- `searchCallbacks.web.ready` callback'i sonuçların hazır olduğunu bildirir ve `false` döndürür; böylece Google varsayılan sonuç listesini gizli kabın DOM'una çizer.
+- Hemen ardından gelen `searchCallbacks.web.rendered` callback'i, Google'ın çizdiği sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href` ve `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bu DOM verisini **"Yakalanan Sinyaller"** kartlarına dönüştürür. Kapta önceki aramadan kalan düğümlere bakılmaz; `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer ve callback yükü son çare olarak kullanılır.
+- Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir; `.gsc-modal-background-image` ve `.gsc-results-wrapper-overlay` için sayfa genelinde de gizleme kuralı vardır.
+- API anahtarı, JSON API veya ücretli servis gerekmez.
 
 > **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me` ve `youtube.com` bulunmalıdır.
-
-> **API anahtarı:** Statik sitede `CONFIG.GOOGLE_API_KEY` herkese açıktır. Anahtarı Google Cloud Console'da **Custom Search API** ve **HTTP referrer** kısıtıyla yalnızca `https://www.androforge.online/*` adresine kısıtla.
-
-> **Servis durumu:** Google Custom Search JSON API 20 Ocak 2026'dan itibaren yeni müşterilere kapalıdır ve 1 Ocak 2027'de kullanımdan kalkacaktır. Projenin API'ye erişimi yoksa istek `403` ile reddedilir ve arayüz "Arama servisine erişilemedi." panelini gösterir.
 
 Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 
@@ -133,7 +131,6 @@ Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 ```js
 const CONFIG = {
   GOOGLE_CSE_ID: "4538487a101944674",
-  GOOGLE_API_KEY: "AIza...",
   MAX_DAILY_PROFILE_VIEWS: 10,
   SEARCH_TIMEOUT_MS: 12000
 };
@@ -167,20 +164,20 @@ https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmi
 
 `Son 30 gün (Aktif Sinyaller)` seçildiğinde:
 
-- JSON API isteğine `dateRestrict=d30` eklenir.
+- Element widget sorgusuna `after:YYYY-MM-DD` eklenir.
 - Dış Google bağlantısına `&tbs=qdr:m` eklenir.
 
 Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğunu veya etiketi hâlâ biyografisinde tuttuğunu garanti etmez; yalnızca Google'ın sonuçlarını son bir aya göre filtreler.
 
 ### Sonuç işleme hattı
 
-1. **Yükleme:** Sonuç alanı açılır, **Google JSON API** etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir; `fetch()` ile `customsearch.googleapis.com/customsearch/v1` adresine istek gönderilir.
+1. **Yükleme:** Sonuç alanı açılır, Google CSE etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir; `gcse-searchresults-only` widget'ı `execute()` ile tetiklenir. Google sonuçları gizli kabın DOM'una çizer; `rendered` callback'i bu düğümleri okunacak ham listeye aktarır.
 2. **Profil ayrıştırma:** Her sonucun bağlantısından platform ve kullanıcı adı çıkarılır; yalnızca desteklenen platformlardaki geçerli profil adresleri kabul edilir.
 3. **Spam filtresi:** Başlık ve özet metninde spam kökleri/ifadeleri bulunan sonuçlar gizlenir.
 4. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
 5. **Karıştırma:** Kalan kartlar her aramada rastgele sıraya sokulur.
 6. **Kart çizimi:** Platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
-7. **Hata durumu:** JSON API 12 saniye içinde yanıt vermezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Günlük kota dolduğunda "Google arama kotası doldu." paneli (Pasifik saatiyle sıfırlanma bilgisiyle), hız sınırında "Arama hızı sınırı aşıldı.", anahtar/yetki hatasında "Arama servisine erişilemedi." paneli gösterilir.
+7. **Hata durumu:** Google widget'ı 12 saniye içinde yanıt vermezse (`ready`/`rendered` gelmezse) sonuç alanında "Sonuçlar şu an alınamadı." mesajı gösterilir. Google robot doğrulaması döndürdüyse yanıt gizli widget kabında kalır; kullanıcıya gösterilmez.
 
 ### Çalıştırma davranışı
 
@@ -244,7 +241,7 @@ Sinyal'in sunucusu olmadığı için arama geçmişi, favoriler ve günlük prof
 - Favoriler, ilgili çipin `×` düğmesiyle tek tek kaldırılabilir.
 - Tarayıcı site verilerini temizlemek tüm yerel kayıtları (arama geçmişi, favoriler ve günlük sayaç) siler.
 - `localStorage` engellenirse uygulama çalışmaya devam eder; arama/favori kayıtları kalıcı olmaz, günlük sınır ise oturum boyunca bellekte uygulanır.
-- Arama başlatıldığında sorgu, CSE kimliği ve API anahtarı `customsearch.googleapis.com` adresine iletilir; istek `credentials: "omit"` ile yapıldığından Google'a çerez gönderilmez. Sinyal bu isteğe analitik veya takip kodu eklemez.
+- Google araması başlatıldığında Google'ın kendi gizlilik koşulları ve çerez davranışı geçerli olur. Sinyal bu isteğe analitik veya takip kodu eklemez.
 - Topluluk defteri açıldığında tarayıcı yalnızca `api.github.com` adresine anonim bir GET isteği yapar; bu istek GitHub'ın kendi gizlilik koşullarına tabidir.
 
 ## Kayıtsız ve anonim kullanım
@@ -280,7 +277,7 @@ familyguard_web/
 ├── assets/
 │   ├── hero-signal.svg         # Hero radar illüstrasyonu (index.html içine inline SVG olarak gömülü)
 │   └── app-preview.svg         # Sonuç ekranı önizleme illüstrasyonu (inline SVG; bağımsız kopya)
-├── SETUP_CSE.md                # Google Custom Search JSON API kurulum rehberi
+├── SETUP_CSE.md                # Google CSE kimliğini 3 dakikada oluşturma rehberi
 ├── og-cover.png                # Sosyal medya paylaşım görseli (1200 × 630)
 ├── favicon.svg                 # Site ikonu
 ├── 404.html                    # Özel 404 sayfası (GitHub Pages otomatik kullanır)
@@ -293,7 +290,7 @@ familyguard_web/
 
 ## Yerelde çalıştırma
 
-Derleme veya paket kurulumu gerekmez. Dosyaları bir klasöre koyup `index.html` dosyasını modern bir tarayıcıda açabilirsin. Clipboard API bazı tarayıcılarda yalnızca güvenli bağlamda çalıştığından ve API anahtarı kısıtları HTTP referrer'a bağlı olduğundan, en doğru test için küçük bir yerel HTTP sunucusu önerilir.
+Derleme veya paket kurulumu gerekmez. Dosyaları bir klasöre koyup `index.html` dosyasını modern bir tarayıcıda açabilirsin. Clipboard API bazı tarayıcılarda yalnızca güvenli bağlamda çalıştığından ve CSE betiği HTTP üzerinden yüklendiğinden, en doğru test için küçük bir yerel HTTP sunucusu önerilir.
 
 Python kuruluysa proje klasöründe:
 
@@ -319,7 +316,7 @@ Node.js kullanan bir ortamda alternatif olarak:
 npx serve .
 ```
 
-`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` (`4538487a101944674`) ve `CONFIG.GOOGLE_API_KEY` dolu gelir; arama butonu JSON API isteğini gönderir ve sonuçlar sayfa içinde kart olarak listelenir. API anahtarı geçersizse, projenin erişimi yoksa veya sonuç 12 saniye içinde gelmezse hata paneli gösterilir (kota dolduğunda özel "Google arama kotası doldu." mesajı). Değerleri değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
+`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler, Google sonuçları gizli kabın DOM'una çizer ve Sinyal bunları sayfa içinde kart olarak listeler. Google'a ulaşılamazsa veya sonuç 12 saniye içinde gelmezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
 
 ## GitHub Pages ile yayınlama
 
@@ -353,9 +350,9 @@ Sinyal, `arasnebi/familyguard_web` deposunun **kök dizininden** yayınlanır ve
 
 Depoda ayrıca bir GitHub Actions iş akışı (`pages.yml`) yoktur; yayın yalnızca dal tabanlı Pages derlemesiyle yapılır.
 
-### Canlı kartlar ve API ayarları
+### Canlı kartlar ve CSE kimliği
 
-`app.js` içindeki `CONFIG.GOOGLE_CSE_ID` (`4538487a101944674`) ve `CONFIG.GOOGLE_API_KEY` alanları Custom Search JSON API isteklerinde kullanılır; `index.html` içinde arama betiği tutulmaz. Değerleri değiştirmek için `app.js` içindeki `CONFIG` alanını güncelle ve `main` dalına gönder. API anahtarı istemciye açık geldiğinden Google Cloud Console'da yalnızca Custom Search API ve site adresinizle kısıtlanmalıdır. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+`index.html` içindeki `cse.js` betiği ve `.gcse-searchresults-only` widget'ı ile `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı aynı Programmable Search Engine kimliğini (`4538487a101944674`) kullanır; API anahtarı yoktur. Kimliği değiştirmek için hem `index.html` hem `app.js` içindeki `cx` değerini güncelle ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
 
 ### Yayın geçmişi
 
@@ -383,10 +380,9 @@ Tüm arama ayarları `app.js` içindeki `CONFIG` nesnesindedir:
 
 | Alan | Açıklama |
 |---|---|
-| `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). JSON API isteğindeki `cx` parametresidir. |
-| `GOOGLE_API_KEY` | Google Cloud API anahtarı. Custom Search API bu projede etkin olmalıdır; statik sitede herkese açıktır, HTTP referrer kısıtı uygulanmalıdır. |
+| `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). `index.html` içindeki `cse.js` ve `gcse-searchresults-only` widget'ı ile aynı olmalı. |
 | `MAX_DAILY_PROFILE_VIEWS` | Günlük farklı profil görüntüleme sınırı (varsayılan `10`). |
-| `SEARCH_TIMEOUT_MS` | JSON API yanıt bekleme süresi (varsayılan `12000` ms; 4000–30000 arası). |
+| `SEARCH_TIMEOUT_MS` | Widget'ın `ready`/`rendered` yanıtını bekleme süresi (varsayılan `12000` ms; 4000–30000 arası). |
 
 ### Spam filtresi
 
@@ -428,12 +424,12 @@ Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları
 
 ## Sınırlılıklar
 
-- Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Custom Search dizinine bağlıdır.
+- Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine bağlıdır.
 - Google her profili veya biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
 - Yeni Programmable Search Engine'ler yalnızca eklenen alan adlarında (en fazla 50) arayabilir; "Search the entire web" yeni motorlarda kullanılamaz.
-- Arama, `customsearch.googleapis.com` üzerinden Google Custom Search JSON API ile yapılır; istek `credentials: "omit"` ile gönderilir. API anahtarı statik sayfada herkese açıktır ve HTTP referrer kısıtı olmadan üçüncü taraflarca kullanılabilir.
-- Google Custom Search JSON API 20 Ocak 2026'dan itibaren yeni müşterilere kapalıdır ve 1 Ocak 2027'de kullanımdan kalkacaktır. Projenin API'ye erişimi yoksa veya API etkin değilse istek `403` ile reddedilir; arayüz "Arama servisine erişilemedi." panelini gösterir.
-- Günlük arama kotası (mevcut müşteriler için 100 sorgu/gün) tüm ziyaretçilerle paylaşılır; kota dolduğunda "Google arama kotası doldu." paneli gösterilir.
+- Arama, `cse.google.com` üzerinden yüklenen ücretsiz HTML Element widget'ına bağlıdır; reklam/izleme engelleyicileri veya Google'ın robot doğrulaması aramayı geçici olarak engelleyebilir.
+- Widget yalnızca veri kaynağıdır: Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir.
+- Kart verileri gizli kaptaki DOM düğümlerinden (`a.gs-title`, `data-ctorig`/`href`, `.gs-snippet`) okunur. Google'ın sonuç DOM yapısını değiştirmesi durumunda `rendered` callback'inin sonuç dizisi yine aynı düğümleri taşır; bu da olmazsa 1500 ms'lik güvenlik ağı callback yükünü son çare olarak kullanır.
 - Arama operatörleri biyografi alanını kesin olarak yalıtamaz. Üçüncü taraf gönderileri veya eski sayfalar sonuçlarda görünebilir.
 - Spam ve tekrar filtreleri istemci tarafında sezgisel çalışır; yanlış pozitif/negatif üretebilir.
 - Günlük 10 profil sınırı istemci tarafındadır ve tarayıcı verileri temizlenerek aşılabilir; sunucu taraflı bir güvenlik kontrolü değildir.

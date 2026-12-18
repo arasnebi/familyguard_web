@@ -20,26 +20,27 @@
   });
 
   /**
-   * SİNYAL 3.0 — ARAMA AYARLARI
+   * SİNYAL 3.1 — ARAMA AYARLARI
    * Kurulum adımları: SETUP_CSE.md
    *
-   * Arama, Google Custom Search JSON API üzerinden yapılır:
-   * https://customsearch.googleapis.com/customsearch/v1
+   * Arama, Google Programmable Search Engine'in resmi HTML Element
+   * (gcse-searchresults-only) widget'ı ile yapılır; API anahtarı gerekmez.
+   * Widget gizli bir kapta çalışır ve Google'ın kendi arayüzü CSS ile görünmez
+   * yapılır. Sonuçlar, widget'ın çizdiği DOM düğümlerinden (a.gs-title,
+   * .gs-snippet, data-ctorig) okunur ve Sinyal'in "Yakalanan Sinyaller"
+   * kartlarına dönüştürülür.
    *
-   * GOOGLE_CSE_ID  : Programmable Search Engine kimliği (cx).
-   * GOOGLE_API_KEY : Google Cloud API anahtarı. Custom Search API bu projede
-   *                  etkin olmalıdır. Statik sitede tarayıcıya açık gelir;
-   *                  anahtarı Google Cloud Console'da HTTP referrer kısıtıyla
-   *                  yalnızca site adresine kısıtla.
+   * GOOGLE_CSE_ID : Programmable Search Engine kimliği (cx). index.html içindeki
+   *                 cse.js betiği ve gcse-searchresults-only widget'ı bu kimliği kullanır.
    */
   const CONFIG = {
     GOOGLE_CSE_ID: "4538487a101944674",
-    GOOGLE_API_KEY: "AIzaSyD2pTayhZ7yN4w2fDiKR4ZcsGggFO3IV94",
     MAX_DAILY_PROFILE_VIEWS: 10,
     SEARCH_TIMEOUT_MS: 12000
   };
 
-  const GOOGLE_API_ENDPOINT = "https://customsearch.googleapis.com/customsearch/v1";
+  const CSE_GNAME = "sinyal-results";
+  const ELEMENT_RENDER_GRACE_MS = 1500;
 
   const PLATFORM_BADGES = Object.freeze({
     instagram: "Instagram",
@@ -678,6 +679,8 @@
     elements.resultsStatus = document.getElementById("results-status");
     elements.resultsGrid = document.getElementById("results-grid");
     elements.resultsExtra = document.getElementById("results-extra");
+    elements.cseShell = document.getElementById("cse-shell");
+    elements.cseResults = document.getElementById("sinyal-cse-results");
     elements.community = document.getElementById("topluluk");
     elements.feedbackForm = document.getElementById("feedback-form");
     elements.feedbackName = document.getElementById("feedback-name");
@@ -752,7 +755,8 @@
   });
 
   const searchState = { id: 0, criteria: null, view: "idle" };
-  let apiTimer = 0;
+  let pendingElement = null;
+  let elementTimer = 0;
   let memoryProfileViews = null;
 
   function getConfigNumber(name, fallback, min, max) {
@@ -770,29 +774,17 @@
     return isValidCseId(cseId) ? cseId : "";
   }
 
-  function isValidApiKey(value) {
-    return /^AIza[0-9A-Za-z_-]{20,64}$/.test(String(value || "").trim());
+  function formatDateForQuery(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
   }
 
-  function getApiKey() {
-    const apiKey = String(CONFIG.GOOGLE_API_KEY || "").trim();
-    return isValidApiKey(apiKey) ? apiKey : "";
-  }
-
-  /**
-   * Custom Search JSON API istek adresini derler:
-   * key, cx, q, num=10, hl=tr, safe=active; Son 30 gün için dateRestrict=d30.
-   */
-  function buildApiRequestUrl(criteria) {
-    const params = new URLSearchParams();
-    params.set("key", getApiKey());
-    params.set("cx", getCseId());
-    params.set("q", buildSearchQuery(criteria));
-    params.set("num", "10");
-    params.set("hl", "tr");
-    params.set("safe", "active");
-    if (criteria && criteria.time === "recent") params.set("dateRestrict", "d30");
-    return GOOGLE_API_ENDPOINT + "?" + params.toString();
+  function buildElementQuery(criteria) {
+    const base = buildSearchQuery(criteria);
+    if (criteria.time !== "recent") return base;
+    return base + " after:" + formatDateForQuery(new Date(Date.now() - 30 * 86400000));
   }
 
   function escapeRegExp(value) {
@@ -1279,7 +1271,7 @@
 
   /* Sonuç alanı: yükleme, kartlar, boş durum ve arama hatası arayüzü. */
 
-  const MODE_LABELS = Object.freeze({ json: "Google JSON API" });
+  const MODE_LABELS = Object.freeze({ element: "Google CSE" });
 
   function normalizeForCompare(value) {
     return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -1299,10 +1291,10 @@
   }
 
   /**
-   * JSON API sonuçlarındaki `link` alanını güvenli http(s) adresine indirger; eski
-   * google.com/url?q=... yönlendirmelerini de gerçek hedef adrese çevirir.
+   * Element API sonuç nesnesindeki `url` alanı Google'ın tıklama izleme yönlendirmesidir
+   * (google.com/url?q=...). Kartlarda ve profil eşleştirmede gerçek hedef adresi kullan.
    */
-  function resolveResultUrl(value) {
+  function resolveElementUrl(value) {
     const raw = String(value || "").trim();
     if (!raw) return "";
     try {
@@ -1321,7 +1313,7 @@
   }
 
   function setModePill(mode) {
-    const safeMode = MODE_LABELS[mode] ? mode : "json";
+    const safeMode = MODE_LABELS[mode] ? mode : "element";
     elements.resultsMode.hidden = false;
     elements.resultsMode.textContent = MODE_LABELS[safeMode];
     elements.resultsMode.className = "mode-pill mode-pill--" + safeMode;
@@ -1338,7 +1330,7 @@
   function showResultsShell(criteria) {
     elements.results.hidden = false;
     elements.resultsContext.textContent = buildResultsContext(criteria);
-    setModePill("json");
+    setModePill("element");
     elements.quotaBar.hidden = false;
     updateQuotaUI();
   }
@@ -1484,7 +1476,7 @@
 
   function renderSuccessExtra(criteria) {
     const footnote = createEl("div", "results-footnote");
-    footnote.appendChild(createEl("p", null, "Sonuçlar Google Custom Search JSON API'den gelir; profili kaynak platformda doğrula. Sıra her aramada karıştırılır."));
+    footnote.appendChild(createEl("p", null, "Sonuçlar Google Programmable Search'ten gelir; profili kaynak platformda doğrula. Sıra her aramada karıştırılır."));
     const more = createEl("a", null, "Daha fazlası için Google'da aç");
     more.href = buildSearchUrl(criteria);
     more.target = "_blank";
@@ -1493,86 +1485,17 @@
     elements.resultsExtra.replaceChildren(footnote);
   }
 
-  const SEARCH_ERRORS = Object.freeze({
-    quota: {
-      title: "Google arama kotası doldu.",
-      detail: "Google Custom Search günlük arama kotası aşıldı. Kota Pasifik saatiyle gece yarısı sıfırlanır; o zamana kadar yeni arama yapılamaz. Aynı aramayı doğrudan Google'da açabilirsin.",
-      feedback: "Google arama kotası doldu; kota sıfırlanınca tekrar dene.",
-      status: "Arama kotası doldu.",
-      icon: "alert",
-      tone: "amber"
-    },
-    rate: {
-      title: "Arama hızı sınırı aşıldı.",
-      detail: "Google kısa süre içinde çok fazla arama algıladı. Birkaç saniye bekleyip tekrar dene.",
-      feedback: "Google arama hızı sınırı aşıldı; birkaç saniye sonra tekrar dene.",
-      status: "Arama hızı sınırı aşıldı.",
-      icon: "alert",
-      tone: "amber"
-    },
-    config: {
-      title: "Arama servisine erişilemedi.",
-      detail: "Google Custom Search JSON API isteği reddedildi. API anahtarı, CSE kimliği veya Custom Search API yetkisi geçersiz olabilir; kurulum için SETUP_CSE.md dosyasına bak.",
-      feedback: "Arama yapılandırması reddedildi; API anahtarı ve CSE kimliğini kontrol et.",
-      status: "Arama servisi isteği reddetti.",
-      icon: "alert",
-      tone: "amber"
-    },
-    unconfigured: {
-      title: "Arama yapılandırması eksik.",
-      detail: "GOOGLE_CSE_ID veya GOOGLE_API_KEY değeri eksik ya da biçimi hatalı. SETUP_CSE.md dosyasındaki adımları uygulayıp değerleri app.js içindeki CONFIG alanına yaz.",
-      feedback: "Arama yapılandırması eksik; CONFIG değerlerini kontrol et.",
-      status: "Arama yapılandırması eksik.",
-      icon: "alert",
-      tone: "amber"
-    },
-    timeout: {
-      title: "Sonuçlar şu an alınamadı.",
-      detail: "Google JSON API zamanında yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse bağlantını veya reklam engelleyicini kontrol et.",
-      feedback: "Google araması yanıt vermedi; birkaç saniye sonra tekrar dene.",
-      status: "Sonuçlar alınamadı.",
-      icon: "radar",
-      tone: "blue"
-    },
-    network: {
-      title: "Sonuçlar şu an alınamadı.",
-      detail: "Google JSON API'ye ulaşılamadı. İnternet bağlantını, güvenlik duvarını veya reklam engelleyicini kontrol edip tekrar dene.",
-      feedback: "Google aramasına ulaşılamadı; bağlantını kontrol et.",
-      status: "Sonuçlar alınamadı.",
-      icon: "radar",
-      tone: "blue"
-    },
-    server: {
-      title: "Sonuçlar şu an alınamadı.",
-      detail: "Google JSON API geçici veya beklenmeyen bir yanıt döndürdü. Birkaç saniye sonra tekrar dene.",
-      feedback: "Google araması geçici hata verdi; birkaç saniye sonra tekrar dene.",
-      status: "Sonuçlar alınamadı.",
-      icon: "radar",
-      tone: "blue"
-    }
-  });
-
-  function renderSearchError(kind, criteria) {
-    window.clearTimeout(apiTimer);
-    const safeKind = Object.prototype.hasOwnProperty.call(SEARCH_ERRORS, kind) ? kind : "server";
-    const meta = SEARCH_ERRORS[safeKind];
+  function renderSearchError() {
+    window.clearTimeout(elementTimer);
+    pendingElement = null;
     const panel = createEl("div", "results-message results-message--empty");
-    panel.dataset.error = safeKind;
-    const iconWrap = createEl("span", "results-message__icon results-message__icon--" + meta.tone);
-    iconWrap.appendChild(createIcon(meta.icon));
-    panel.append(iconWrap, createEl("h3", null, meta.title), createEl("p", null, meta.detail));
-
-    if (criteria) {
-      const actions = createEl("div", "results-message__actions");
-      const openLink = createEl("a", "results-action results-action--secondary");
-      openLink.href = buildSearchUrl(criteria);
-      openLink.target = "_blank";
-      openLink.rel = "noopener noreferrer";
-      openLink.append(document.createTextNode("Aynı aramayı Google'da aç"), createIcon("external"));
-      actions.appendChild(openLink);
-      panel.appendChild(actions);
-    }
-
+    const iconWrap = createEl("span", "results-message__icon results-message__icon--blue");
+    iconWrap.appendChild(createIcon("radar"));
+    panel.append(
+      iconWrap,
+      createEl("h3", null, "Sonuçlar şu an alınamadı."),
+      createEl("p", null, "Google araması yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse bağlantını veya reklam engelleyicini kontrol et.")
+    );
     elements.resultsGrid.replaceChildren(panel);
     elements.resultsExtra.replaceChildren();
   }
@@ -1608,159 +1531,298 @@
 
   }
 
-  /* Arama yürütme: Google Custom Search JSON API (customsearch.googleapis.com). */
+  /* Arama yürütme: Google CSE Element widget'ı (gcse-searchresults-only). */
 
-  /** Google hata gövdesindeki durum, neden ve mesajı tek bir küçük metne indirger. */
-  function getApiErrorDetails(data) {
-    const error = data && typeof data === "object" ? data.error : null;
-    if (!error || typeof error !== "object") return { status: "", reason: "", message: "" };
-    const reasons = [];
-    if (Array.isArray(error.errors)) {
-      error.errors.forEach(function (item) {
-        if (item && item.reason) reasons.push(String(item.reason));
-      });
+  /* Element DOM okuma: Google'ın gizli kapta çizdiği sonuç düğümlerini ham listeye çevirir. */
+
+  function collapseWhitespace(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+
+  /** Reklam/promosyon düğümlerini sonuç saymamak için dışlayıcı sınıf denetimi. */
+  function isExcludedResultNode(node) {
+    if (!node || node.nodeType !== 1) return true;
+    if (node.classList) {
+      if (
+        node.classList.contains("gsc-adBlock") ||
+        node.classList.contains("gsc-adBlockVertical") ||
+        node.classList.contains("gsc-adBlockNoHeight") ||
+        node.classList.contains("gsc-adBlockInvisible") ||
+        node.classList.contains("gs-promotion") ||
+        node.classList.contains("gsc-backfill-message")
+      ) {
+        return true;
+      }
     }
-    if (Array.isArray(error.details)) {
-      error.details.forEach(function (item) {
-        if (item && item.reason) reasons.push(String(item.reason));
-      });
+    if (!node.closest) return false;
+    return Boolean(node.closest(".gsc-adBlock, .gsc-adBlockVertical, .gsc-adBlockNoHeight, .gsc-adBlockInvisible, .gs-promotion"));
+  }
+
+  /** Tek bir Google sonuç DOM düğümünden { title, url, snippet } çıkarır. */
+  function readRenderedNode(node) {
+    if (!node || node.nodeType !== 1 || isExcludedResultNode(node)) return null;
+    const links = node.querySelectorAll ? node.querySelectorAll("a.gs-title") : [];
+    let titleLink = null;
+    let fallbackLink = null;
+    for (let i = 0; i < links.length; i += 1) {
+      if (!fallbackLink) fallbackLink = links[i];
+      if (collapseWhitespace(links[i].textContent)) {
+        titleLink = links[i];
+        break;
+      }
     }
-    if (error.status) reasons.push(String(error.status));
+    if (!titleLink) titleLink = fallbackLink;
+    if (!titleLink) return null;
+
+    const title = collapseWhitespace(titleLink.textContent);
+    const rawTarget = titleLink.getAttribute("data-ctorig") || titleLink.getAttribute("href") || "";
+    const url = resolveElementUrl(rawTarget);
+    if (!url) return null;
+
+    const snippetNode = node.querySelector ? node.querySelector(".gs-snippet") : null;
     return {
-      status: String(error.status || ""),
-      reason: reasons.join(" ").toLowerCase(),
-      message: String(error.message || "").toLowerCase()
+      title: title,
+      url: url,
+      snippet: snippetNode ? collapseWhitespace(snippetNode.textContent) : "",
+      timestamp: 0
     };
   }
 
   /**
-   * HTTP durumu ve Google hata gövdesine göre kullanıcıya gösterilecek hata türünü seçer:
-   * "rate" (dakika/hız sınırı), "quota" (günlük kota), "config" (anahtar/yetki), "server".
+   * Sonuçları DOM'dan okur. `resultNodes` rendered callback'inin bu aramaya ait
+   * verdiği sonuç düğümleridir; verilmezse gizli kaptaki .gsc-webResult.gsc-result
+   * düğümleri taranır.
    */
-  function classifyApiFailure(status, data) {
-    const httpStatus = Number(status) || 0;
-    const details = getApiErrorDetails(data);
-    const haystack = details.reason + " " + details.message;
-    if (httpStatus === 429 || /rate.?limit|ratelimit|userratelimitexceeded|too many requests|queries per minute|per minute/.test(haystack)) {
-      return "rate";
+  function readRenderedResults(resultNodes) {
+    const nodes = [];
+    if (Array.isArray(resultNodes)) {
+      resultNodes.forEach(function (entry) {
+        if (!entry || entry.nodeType !== 1) return;
+        if (entry.matches && entry.matches(".gsc-webResult.gsc-result")) {
+          nodes.push(entry);
+          return;
+        }
+        if (entry.querySelectorAll) {
+          const found = entry.querySelectorAll(".gsc-webResult.gsc-result");
+          for (let i = 0; i < found.length; i += 1) nodes.push(found[i]);
+        }
+      });
+    } else if (elements.cseResults) {
+      const found = elements.cseResults.querySelectorAll(".gsc-webResult.gsc-result");
+      for (let i = 0; i < found.length; i += 1) nodes.push(found[i]);
     }
-    if (/dailylimitexceeded|dailylimit|quotaexceeded|quota_exceeded|quota exceeded|queries per day|resource_exhausted/.test(haystack)) {
-      return "quota";
-    }
-    if (httpStatus === 400 || httpStatus === 401 || httpStatus === 403 || httpStatus === 404) return "config";
-    return "server";
+
+    const unique = [];
+    const raw = [];
+    nodes.forEach(function (node) {
+      if (unique.indexOf(node) !== -1) return;
+      unique.push(node);
+      const item = readRenderedNode(node);
+      if (item) raw.push(item);
+    });
+    return raw;
   }
 
-  /** JSON API yanıtındaki items dizisini kart hattının beklediği ham listeye çevirir. */
-  function mapApiItems(data) {
-    const items = data && Array.isArray(data.items) ? data.items : [];
-    return items.map(function (item) {
+  /** Google'ın "sonuç yok" DOM işareti gizli kapta var mı? */
+  function hasRenderedNoResults() {
+    const host = elements.cseResults;
+    if (!host) return false;
+    if (host.querySelector(".gs-no-results-result")) return true;
+    const text = normalizeForCompare(host.textContent || "");
+    return text.indexOf("bu frekans için sinyal bulunamadı") !== -1 || text.indexOf("bu frekansta sinyal bulunamadı") !== -1;
+  }
+
+  /** Callback'in son çare olarak verdiği sonuç yükünü ham listeye çevirir. */
+  function readCallbackResults(results) {
+    return (Array.isArray(results) ? results : []).map(function (item) {
       return {
-        title: (item && item.title) || "",
-        url: resolveResultUrl(item && item.link),
-        snippet: (item && item.snippet) || "",
+        title: (item && (item.titleNoFormatting || item.title)) || "",
+        url: resolveElementUrl(item && item.url),
+        snippet: (item && (item.contentNoFormatting || item.content)) || "",
         timestamp: extractResultTimestamp(item)
       };
     });
   }
 
-  function finishSearchError(searchId, kind) {
+  /** DOM'dan okunan sonuçlara callback metadata'sını (yayın tarihi vb.) eşleştirir. */
+  function enrichDomResults(raw, callbackResults) {
+    if (!raw.length || !Array.isArray(callbackResults) || !callbackResults.length) return raw;
+    const byUrl = new Map();
+    callbackResults.forEach(function (item) {
+      const sourceUrl = resolveElementUrl(item && item.url);
+      if (sourceUrl) byUrl.set(sourceUrl.replace(/\/+$/, ""), item);
+    });
+    raw.forEach(function (entry) {
+      const source = byUrl.get(String(entry.url || "").replace(/\/+$/, ""));
+      if (source) entry.timestamp = extractResultTimestamp(source);
+    });
+    return raw;
+  }
+
+  /**
+   * Element ready callback'i: Google sonuçları hazır. false döndürürüz; böylece
+   * Google varsayılan sonuç listesini gizli kabın DOM'una çizer, biz de rendered
+   * callback'inde bu düğümleri okuruz.
+   */
+  function handleElementReady(query, results) {
+    const pending = pendingElement;
+    if (!pending || pending.id !== searchState.id) return false;
+    if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return false;
+    if (searchState.view !== "loading") return false;
+
+    pending.ready = true;
+    pending.callbackResults = Array.isArray(results) ? results.slice() : [];
+    pending.expected = pending.callbackResults.length;
+
+    /* Güvenlik ağı: rendered callback'i gelmezse kısa süre sonra gizli DOM'a bak,
+       orada da sonuç yoksa callback yükünü son çare olarak kullan. */
+    window.clearTimeout(pending.domTimer);
+    pending.domTimer = window.setTimeout(function () {
+      if (!pendingElement || pendingElement.id !== pending.id) return;
+      if (pending.rendered) return;
+      if (pending.id !== searchState.id || searchState.view !== "loading") return;
+
+      const raw = enrichDomResults(readRenderedResults(null), pending.callbackResults);
+      if (raw.length) {
+        finishWithRawResults(raw, pending.criteria, pending.id, "element");
+        return;
+      }
+      if (pending.expected === 0 || hasRenderedNoResults()) {
+        finishWithRawResults([], pending.criteria, pending.id, "element");
+        return;
+      }
+      finishWithRawResults(readCallbackResults(pending.callbackResults), pending.criteria, pending.id, "element");
+    }, ELEMENT_RENDER_GRACE_MS);
+
+    return false;
+  }
+
+  /**
+   * Element rendered callback'i: Google sonuçları gizli DOM'a çizdikten sonra gelir.
+   * Kartlar bu DOM düğümlerinden (a.gs-title, data-ctorig, .gs-snippet) okunur.
+   */
+  function handleElementRendered(query, resultNodes) {
+    const pending = pendingElement;
+    if (!pending || pending.id !== searchState.id) return;
+    if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return;
+    if (searchState.view !== "loading") return;
+    if (!pending.ready) return;
+
+    pending.rendered = true;
+    clearPendingDomTimer();
+
+    /* Bu aramaya ait düğüm listesi boş olabilir (sonuç yok); bu yüzden yalnızca
+       rendered'in verdiği düğümler okunur, kapta kalmış eski sonuçlara bakılmaz. */
+    const nodes = Array.isArray(resultNodes) ? resultNodes : null;
+    const raw = enrichDomResults(readRenderedResults(nodes), pending.callbackResults);
+    finishWithRawResults(raw, pending.criteria, pending.id, "element");
+  }
+
+  /** index.html içindeki gcse-searchresults-only widget'ının hazır Element nesnesini döndürür. */
+  function getCseElement() {
+    try {
+      const elementApi = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
+      if (!elementApi || typeof elementApi.getElement !== "function") return null;
+      const element = elementApi.getElement(CSE_GNAME);
+      if (!element || typeof element.execute !== "function") return null;
+      return element;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** CSE betiği sayfa açılırken async yüklenir; widget hazır olana kadar kısa aralıklarla yoklar. */
+  function waitForElement(timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      const startedAt = Date.now();
+      function check() {
+        const element = getCseElement();
+        if (element) {
+          resolve(element);
+          return;
+        }
+        if (Date.now() - startedAt >= timeoutMs) {
+          reject(new Error("timeout"));
+          return;
+        }
+        window.setTimeout(check, 120);
+      }
+      check();
+    });
+  }
+
+  function clearPendingDomTimer() {
+    if (pendingElement && pendingElement.domTimer) {
+      window.clearTimeout(pendingElement.domTimer);
+      pendingElement.domTimer = 0;
+    }
+  }
+
+  function finishSearchError(searchId) {
     if (searchId !== null && searchId !== searchState.id) return;
     if (searchState.view !== "loading") return;
-    const safeKind = Object.prototype.hasOwnProperty.call(SEARCH_ERRORS, kind) ? kind : "server";
-    const meta = SEARCH_ERRORS[safeKind];
-    window.clearTimeout(apiTimer);
+    clearPendingDomTimer();
+    pendingElement = null;
+    window.clearTimeout(elementTimer);
     searchState.view = "error";
     elements.results.setAttribute("aria-busy", "false");
-    renderSearchError(safeKind, searchState.criteria);
-    elements.resultsStatus.textContent = meta.status;
-    elements.searchFeedback.textContent = meta.feedback;
+    renderSearchError();
+    elements.resultsStatus.textContent = "Sonuçlar alınamadı.";
+    elements.searchFeedback.textContent = "Google araması yanıt vermedi; birkaç saniye sonra tekrar dene.";
     updateQuotaUI();
   }
 
-  /** JSON API'yi fetch ile çağırır; SEARCH_TIMEOUT_MS süresince yanıt gelmezse isteği iptal eder. */
-  function startApiSearch(criteria, searchId) {
-    if (!getCseId() || !getApiKey()) {
-      finishSearchError(searchId, "unconfigured");
-      return;
-    }
-    if (typeof window.fetch !== "function") {
-      finishSearchError(searchId, "server");
+  function startElementSearch(criteria, searchId) {
+    if (!getCseId()) {
+      finishSearchError(searchId);
       return;
     }
 
-    const requestUrl = buildApiRequestUrl(criteria);
+    elements.cseShell.hidden = false;
+    const elementQuery = buildElementQuery(criteria);
+    pendingElement = {
+      id: searchId,
+      query: elementQuery,
+      criteria: criteria,
+      ready: false,
+      rendered: false,
+      callbackResults: [],
+      expected: 0,
+      domTimer: 0
+    };
+    window.clearTimeout(elementTimer);
     const timeoutMs = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
-    let controller = null;
-    try {
-      controller = typeof AbortController === "function" ? new AbortController() : null;
-    } catch (error) {
-      controller = null;
-    }
-
-    let settled = false;
-    function fail(kind) {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(apiTimer);
-      finishSearchError(searchId, kind);
-    }
-
-    apiTimer = window.setTimeout(function () {
-      if (controller) {
-        try {
-          controller.abort();
-        } catch (error) {
-          /* iptal hatası yok sayılır */
-        }
+    elementTimer = window.setTimeout(function () {
+      if (searchId !== searchState.id || searchState.view !== "loading") return;
+      if (pendingElement && pendingElement.id === searchId) {
+        pendingElement = null;
+        finishSearchError(searchId);
       }
-      fail("timeout");
-    }, timeoutMs);
+    }, timeoutMs + 500);
 
-    fetch(requestUrl, {
-      method: "GET",
-      mode: "cors",
-      credentials: "omit",
-      cache: "no-store",
-      referrerPolicy: "strict-origin-when-cross-origin",
-      headers: { Accept: "application/json" },
-      signal: controller ? controller.signal : undefined
-    })
-      .then(function (response) {
-        return response.text().then(function (text) {
-          let data = null;
-          try {
-            data = text ? JSON.parse(text) : null;
-          } catch (error) {
-            data = null;
-          }
-          return { ok: response.ok, status: response.status, data: data };
-        });
-      })
-      .then(function (result) {
-        if (settled || searchId !== searchState.id || searchState.view !== "loading") return;
-        settled = true;
-        window.clearTimeout(apiTimer);
-        if (!result.ok) {
-          finishSearchError(searchId, classifyApiFailure(result.status, result.data));
-          return;
-        }
-        if (!result.data || typeof result.data !== "object") {
-          finishSearchError(searchId, "server");
-          return;
-        }
-        finishWithRawResults(mapApiItems(result.data), criteria, searchId, "json");
-      })
-      .catch(function (error) {
-        if (settled || searchId !== searchState.id || searchState.view !== "loading") return;
-        const isAbort = Boolean(error && (error.name === "AbortError" || /abort/i.test(String(error.message || ""))));
-        fail(isAbort ? "timeout" : "network");
-      });
+    waitForElement(timeoutMs).then(function (element) {
+      if (searchId !== searchState.id || searchState.view !== "loading") return;
+      if (!pendingElement || pendingElement.id !== searchId) return;
+      try {
+        element.execute(elementQuery);
+      } catch (error) {
+        window.clearTimeout(elementTimer);
+        pendingElement = null;
+        finishSearchError(searchId);
+      }
+    }).catch(function () {
+      if (searchId !== searchState.id || searchState.view !== "loading") return;
+      window.clearTimeout(elementTimer);
+      pendingElement = null;
+      finishSearchError(searchId);
+    });
   }
 
   function finishWithRawResults(raw, criteria, searchId, mode) {
     if (searchId !== searchState.id || searchState.view !== "loading") return;
-    window.clearTimeout(apiTimer);
+    clearPendingDomTimer();
+    window.clearTimeout(elementTimer);
+    pendingElement = null;
 
     const processed = processResults(raw, criteria);
     searchState.view = processed.results.length ? "cards" : "empty";
@@ -1789,7 +1851,8 @@
     const searchId = searchState.id;
     searchState.criteria = criteria;
     searchState.view = "loading";
-    window.clearTimeout(apiTimer);
+    pendingElement = null;
+    window.clearTimeout(elementTimer);
 
     showResultsShell(criteria);
     renderSkeleton();
@@ -1797,7 +1860,7 @@
     elements.results.setAttribute("aria-busy", "true");
     elements.resultsStatus.textContent = "";
     elements.searchFeedback.textContent = "Sinyaller taranıyor…";
-    startApiSearch(criteria, searchId);
+    startElementSearch(criteria, searchId);
   }
 
   /* ------------------------------------------------------------------ *
@@ -2095,18 +2158,36 @@
     }
   }
 
+  /** index.html'deki __gcse köprüsünün çağırdığı callback'ler; widget'ın gizli DOM'undan okunan sonuçları kartlara aktarır. */
+  function registerCseHooks() {
+    window.__sinyalCseStarting = function (gname, query) {
+      if (gname !== CSE_GNAME) return query;
+      return query;
+    };
+    window.__sinyalCseReady = function (gname, query, promos, results) {
+      if (gname !== CSE_GNAME) return false;
+      /* false: Google varsayılan sonuç listesini gizli kabın DOM'una çizsin. */
+      return handleElementReady(query, results);
+    };
+    window.__sinyalCseRendered = function (gname, query, promos, resultNodes) {
+      if (gname !== CSE_GNAME) return undefined;
+      handleElementRendered(query, resultNodes);
+      return undefined;
+    };
+  }
+
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "3.0.0",
+      version: "3.1.0",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
+      buildElementQuery: buildElementQuery,
       buildDorkUrl: buildSearchUrl,
-      buildApiRequestUrl: buildApiRequestUrl,
-      classifyApiFailure: classifyApiFailure,
-      mapApiItems: mapApiItems,
+      getCseElement: getCseElement,
+      readRenderedResults: readRenderedResults,
       parseProfile: parseProfile,
-      resolveResultUrl: resolveResultUrl,
+      resolveElementUrl: resolveElementUrl,
       findSpamTerm: findSpamTerm,
       processResults: processResults,
       shuffle: shuffle,
@@ -2115,6 +2196,7 @@
     };
   }
 
+  registerCseHooks();
   exposePublicApi();
 
   if (document.readyState === "loading") {

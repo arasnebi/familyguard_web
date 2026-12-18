@@ -35,6 +35,28 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script>
+    /* Google CSE Element köprüsü: gcse-searchresults-only widget'ının yaşam döngüsünü app.js'e bağlar.
+       ready false döner (Google sonuçları gizli kabın DOM'una çizer), rendered callback'i DOM okumayı tetikler. */
+    window.__gcse = window.__gcse || {};
+    window.__gcse.searchCallbacks = {
+      web: {
+        starting: function (gname, query) {
+          if (typeof window.__sinyalCseStarting === "function") return window.__sinyalCseStarting(gname, query);
+          return query;
+        },
+        ready: function (gname, query, promos, results) {
+          if (typeof window.__sinyalCseReady === "function") return window.__sinyalCseReady(gname, query, promos, results);
+          return false;
+        },
+        rendered: function (gname, query, promos, resultNodes) {
+          if (typeof window.__sinyalCseRendered === "function") return window.__sinyalCseRendered(gname, query, promos, resultNodes);
+          return undefined;
+        }
+      }
+    };
+  </script>
+  <script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,7 +83,7 @@
         "name": "Aramalarım ve verilerim nerede saklanır?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının localStorage alanında saklanır. Sinyal'in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Custom Search JSON API'sine iletilir."
+          "text": "Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının localStorage alanında saklanır. Sinyal'in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search'e iletilir."
         }
       },
       {
@@ -69,7 +91,7 @@
         "name": "Sinyal ücretli mi?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Custom Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir."
+          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir."
         }
       },
       {
@@ -557,6 +579,13 @@
       <p class="results-status" id="results-status" role="status" aria-live="polite"></p>
       <div class="results-grid" id="results-grid"></div>
       <div class="results-extra" id="results-extra"></div>
+
+      <div class="cse-shell" id="cse-shell" hidden aria-hidden="true">
+        <p class="cse-shell__label">Google Programmable Search gizli DOM kabı</p>
+        <div class="cse-results-host">
+          <div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-linkTarget="_blank" data-safeSearch="active" data-resultSetSize="10" data-overlayResults="false"></div>
+        </div>
+      </div>
     </section>
 
     <section class="library" id="library" aria-label="Yerel arama kitaplığı" hidden>
@@ -707,7 +736,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="17" rx="3"></rect><path d="M10 17.5h4"></path><path d="M9.5 7.5h5M9.5 11h5"></path></svg>
           </span>
           <h3>Veriler bu cihazda kalır</h3>
-          <p>Son aramaların, favorilerin ve günlük profil sayacın tarayıcının kendi depolamasında tutulur. Sinyal’in sunucusu veya veritabanı yoktur; arama sorguları sonuçlar için Google Custom Search JSON API’sine iletilir.</p>
+          <p>Son aramaların, favorilerin ve günlük profil sayacın tarayıcının kendi depolamasında tutulur. Sinyal’in sunucusu veya veritabanı yoktur; arama sorguları sonuçlar için Google Programmable Search’e iletilir.</p>
         </article>
       </div>
 
@@ -846,9 +875,9 @@
           <rect x="44" y="40" width="158" height="26" rx="13" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.35"/>
           <circle cx="60" cy="53" r="3.4" fill="#10b981"/>
           <text x="72" y="57" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#6ee7b7">SİNYAL TARAMASI</text>
-          <rect x="882" y="62" width="134" height="32" rx="16" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.42"/>
-          <circle cx="900" cy="78" r="3.6" fill="#38bdf8"/>
-          <text x="912" y="82.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" font-weight="700" fill="#7dd3fc">Google JSON API</text>
+          <rect x="900" y="62" width="116" height="32" rx="16" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.42"/>
+          <circle cx="918" cy="78" r="3.6" fill="#38bdf8"/>
+          <text x="930" y="82.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" font-weight="700" fill="#7dd3fc">Google CSE</text>
         
           <!-- Günlük kota çubuğu -->
           <rect x="44" y="152" width="972" height="50" rx="15" fill="#0d1729" stroke="#94a3b8" stroke-opacity="0.16"/>
@@ -955,7 +984,7 @@
         <li><strong>Yakalanan Sinyaller:</strong> platform, kullanıcı adı, biyografi özeti ve doğrulanmış profil bağlantısı.</li>
         <li><strong>Spam filtresi:</strong> bahis, reklam ve iletişim bilgisi içeren kartlar otomatik olarak elenir.</li>
         <li><strong>Günlük 10 profil sınırı:</strong> kayıtsız kullanımda bu cihazda günde en fazla 10 farklı profil açılabilir.</li>
-        <li><strong>Google JSON API:</strong> arama butonuna basıldığında sorgu <code>customsearch.googleapis.com</code> üzerinden JSON olarak çekilir ve kartlara dönüştürülür.</li>
+        <li><strong>Gizli Google widget'ı:</strong> arama butonuna basıldığında resmi <code>gcse-searchresults-only</code> widget'ı gizli alanda çalışır; Google'ın çizdiği sonuçlar DOM'dan okunup Sinyal kartlarına dönüştürülür.</li>
       </ul>
     </section>
 
@@ -1002,7 +1031,7 @@
           <article class="rule-card">
             <span class="rule-card__number">03</span>
             <h3>Güncellik</h3>
-            <p>Son 30 gün filtresi, JSON API isteğine <code>dateRestrict=d30</code>, dış Google bağlantısına <code>&amp;tbs=qdr:m</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
+            <p>Son 30 gün filtresi, dış Google bağlantısına <code>&amp;tbs=qdr:m</code>, gizli Element widget sorgusuna <code>after:YYYY-AA-GG</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
           </article>
         </div>
 
@@ -1031,11 +1060,11 @@
         </details>
         <details class="faq-item glass">
           <summary>Aramalarım ve verilerim nerede saklanır?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının <code>localStorage</code> alanında saklanır. Sinyal’in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Custom Search JSON API’sine iletilir.</p></div>
+          <div class="faq-answer"><p>Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının <code>localStorage</code> alanında saklanır. Sinyal’in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search’e iletilir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Sinyal ücretli mi?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Custom Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir.</p></div>
+          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Sinyalimden nasıl çıkarım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
@@ -1043,7 +1072,7 @@
         </details>
         <details class="faq-item glass">
           <summary>Neden bazen sonuçlar gelmiyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Google dizini yeni eklenen etiketleri hemen göstermeyebilir veya günlük arama kotası dolabilir. Kota aşılırsa “Google arama kotası doldu.” mesajı görünür; kota Pasifik saatiyle gece yarısı sıfırlanır. Diğer geçici hatalarda birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
+          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Google'ın gizli widget'ı 12 saniye içinde sonuç çizemezse “Sonuçlar şu an alınamadı.” mesajı görünür; birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Yorum ve önerilerimi nasıl paylaşırım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
@@ -1136,7 +1165,7 @@
         <a href="#topluluk">Topluluk</a>
       </nav>
     </div>
-    <p class="footer-note">Arama sonuçları Google Custom Search dizinine bağlıdır; Sinyal içeriği denetlemez. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
+    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>

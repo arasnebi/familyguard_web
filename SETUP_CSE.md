@@ -1,48 +1,31 @@
-# Sinyal 3.0 — Google Custom Search JSON API Kurulum Rehberi
+# Sinyal 3.1 — Google CSE Kurulum Rehberi
 
-Sinyal, aramaları doğrudan **Google Custom Search JSON API** üzerinden yapar:
+Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Element** widget'ını (`gcse-searchresults-only`) kullanır. API anahtarı, JSON API veya ücretli servis gerekmez.
 
-```text
-GET https://customsearch.googleapis.com/customsearch/v1?key=...&cx=...&q=...
-```
-
-HTML Element widget'ı (`gcse-searchresults-only`), `cse.js` betiği veya `window.__gcse` köprüsü kullanılmaz. Dönen `items` dizisi mevcut **"Yakalanan Sinyaller"** kartlarına basılır.
-
-> **Bu depodaki durum:** `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` (`4538487a101944674`) ve `CONFIG.GOOGLE_API_KEY` dolu gelir. `index.html` içinde değiştirilecek bir arama betiği ya da widget kabı yoktur.
->
-> **Canlı deneme notu:** Bu anahtarla yapılan doğrudan API isteği `HTTP 403 PERMISSION_DENIED — "Permission denied on the service."` (`ACCESS_DENIED`, `customsearch.googleapis.com`) döndü. Anahtar biçimsel olarak geçerlidir (geçersiz anahtar `400 API_KEY_INVALID` veriyor); sorun anahtarın kendisi değil, **Google Cloud projesinin Custom Search JSON API'ye erişim yetkisidir**. Google, Custom Search JSON API'yi **20 Ocak 2026'da yeni müşterilere kapattı** ve **1 Ocak 2027'de kullanımdan kaldıracak**. Proje eski bir müşteri değilse API etkinleştirilse bile istek `403` ile reddedilir ve Sinyal "Arama servisine erişilemedi." panelini gösterir.
+> **Bu depodaki durum:** `index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı `cx=4538487a101944674` ile, `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı da aynı değerle doludur. Bu rehber yalnızca motoru değiştirmek veya sıfırdan kimlik oluşturmak istersen gerekir.
 
 ---
 
 ## Nasıl çalışır?
 
-1. Arama butonuna basıldığında `app.js` içindeki `buildApiRequestUrl(criteria)` isteği derler:
-
-   | Parametre | Değer | Açıklama |
-   |---|---|---|
-   | `key` | `CONFIG.GOOGLE_API_KEY` | Google Cloud API anahtarı |
-   | `cx` | `CONFIG.GOOGLE_CSE_ID` | Programmable Search Engine kimliği |
-   | `q` | `buildSearchQuery(criteria)` | Platform + şehir + ilgi alanı sorgusu (`site:` operatörleri dâhil) |
-   | `num` | `10` | Sayfa başına sonuç (JSON API üst sınırı) |
-   | `hl` | `tr` | Arayüz dili |
-   | `safe` | `active` | SafeSearch açık |
-   | `dateRestrict` | `d30` | Yalnızca `Son 30 gün` seçildiğinde eklenir |
-
-2. İstek `fetch()` ile yapılır: `credentials: "omit"`, `cache: "no-store"`, `Accept: application/json`. `CONFIG.SEARCH_TIMEOUT_MS` (varsayılan 12 saniye) dolunca istek `AbortController` ile iptal edilir.
-3. Başarılı yanıtta `items` dizisi `mapApiItems()` ile `{ title, url, snippet, timestamp }` listesine çevrilir; spam/tekrar filtreleri ve karıştırma `processResults()` hattından geçer. URL, JSON API'nin `link` alanından çözülür.
-4. Sonuç yoksa (HTTP 200, `items` yok) Sinyal'in kendi koyu boş durum paneli "Bu frekansta sinyal bulunamadı." gösterilir.
-5. Hata durumları `classifyApiFailure()` ile sınıflandırılır:
-
-   | Koşul | Panel başlığı |
-   |---|---|
-   | HTTP 403 `dailyLimitExceeded`, `quotaExceeded`, `RESOURCE_EXHAUSTED` (günlük kota) | **Google arama kotası doldu.** |
-   | HTTP 429 veya `rateLimitExceeded` / `userRateLimitExceeded` (hız sınırı) | **Arama hızı sınırı aşıldı.** |
-   | HTTP 400 / 401 / 403 / 404 (`keyInvalid`, `ipRefererBlocked`, `PERMISSION_DENIED` vb.) | **Arama servisine erişilemedi.** |
-   | `CONFIG.GOOGLE_CSE_ID` veya `CONFIG.GOOGLE_API_KEY` boş ya da biçimi hatalı | **Arama yapılandırması eksik.** |
-   | İstek 12 saniyede tamamlanmaz | **Sonuçlar şu an alınamadı.** (zaman aşımı) |
-   | Ağ hatası | **Sonuçlar şu an alınamadı.** (ulaşılamadı) |
-
-6. Kota panelinde "Kota Pasifik saatiyle gece yarısı sıfırlanır" açıklaması ve **"Aynı aramayı Google'da aç"** bağlantısı bulunur.
+1. `index.html` içinde Google CSE betiği yüklenir:
+   ```html
+   <script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>
+   ```
+2. Sonuç alanında widget kabı bulunur:
+   ```html
+   <div class="gcse-searchresults-only" id="sinyal-cse-results"
+        data-gname="sinyal-results" data-linkTarget="_blank"
+        data-safeSearch="active" data-resultSetSize="10"
+        data-overlayResults="false"></div>
+   ```
+3. `index.html` içindeki küçük `window.__gcse.searchCallbacks` köprüsü, widget'ın `starting`, `ready` ve `rendered` callback'lerini `app.js` fonksiyonlarına iletir.
+4. Arama butonuna basıldığında `app.js` şunu çağırır:
+   ```js
+   google.search.cse.element.getElement("sinyal-results").execute(sorgu);
+   ```
+5. Widget'ın `ready` callback'i sonuçların hazır olduğunu bildirir ve `false` döndürür. Böylece Google, varsayılan sonuç listesini gizli kabın DOM'una çizer. Hemen ardından gelen `rendered` callback'i bu sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href`, `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bunları **"Yakalanan Sinyaller"** kartlarına dönüştürür. Widget kabı CSS ile görünmez tutulur (`.cse-shell`, 1×1 px kırpık kap): Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı sayfada hiç görünmez. `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer; önce gizli DOM taranır, orada da sonuç yoksa callback yükü son çare olarak kullanılır.
+6. Sonuç 12 saniye içinde gelmezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür. Google robot doğrulaması döndürdüyse bu yanıt gizli widget kabında kalır; kullanıcıya Google'ın doğrulama metni gösterilmez.
 
 ---
 
@@ -75,65 +58,50 @@ HTML Element widget'ı (`gcse-searchresults-only`), `cse.js` betiği veya `windo
 
 Motoru oluşturduktan sonra **Overview** (veya **Setup**) sayfasındaki **Search engine ID** alanındaki değeri kopyala. Kimlik 16–20 karakterlik bir dize ya da `012345678901234567890:abcdefghijk` biçiminde olabilir.
 
-## Adım 4 — Custom Search API'yi etkinleştir ve API anahtarı oluştur
+## Adım 4 — Kimliği projeye yaz
 
-1. <https://console.cloud.google.com/> adresinde arama motorunu oluşturduğun Google hesabıyla giriş yap.
-2. Üstteki proje seçicisinden ilgili projeyi seç (yoksa yeni bir proje oluştur).
-3. **APIs & Services → Library** bölümünden **Custom Search API**'yi bul ve **Enable** de.
-   - API etkinleştirilemiyor ya da istek `403 PERMISSION_DENIED` dönüyorsa proje Custom Search JSON API'ye erişemiyor olabilir; bkz. yukarıdaki canlı deneme notu.
-4. **APIs & Services → Credentials → Create credentials → API key** ile yeni anahtar oluştur ve kopyala.
-5. Anahtarı kısıtla (zorunlu değil, güçlü öneri):
-   - **API restrictions → Restrict key → Custom Search API**
-   - **Application restrictions → Websites (HTTP referrers)** listesine şunları ekle:
-     - `https://www.androforge.online/*`
-     - `https://androforge.online/*`
-     - yerel test için `http://localhost:8080/*`
+İki yerde aynı `cx` değeri bulunmalıdır:
 
-## Adım 5 — Değerleri app.js içindeki CONFIG alanına yaz
+1. `index.html` içindeki betik satırı:
+   ```html
+   <script async src="https://cse.google.com/cse.js?cx=YENI_CX"></script>
+   ```
+2. `app.js` içindeki `CONFIG` nesnesi:
+   ```js
+   const CONFIG = {
+     GOOGLE_CSE_ID: "YENI_CX",
+     MAX_DAILY_PROFILE_VIEWS: 10,
+     SEARCH_TIMEOUT_MS: 12000
+   };
+   ```
 
-```js
-const CONFIG = {
-  GOOGLE_CSE_ID: "4538487a101944674",
-  GOOGLE_API_KEY: "YENI_API_ANAHTARI",
-  MAX_DAILY_PROFILE_VIEWS: 10,
-  SEARCH_TIMEOUT_MS: 12000
-};
-```
+Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönder; Pages 1–2 dakika içinde yeniden derler.
 
-- `index.html` içinde güncellenecek bir `cx` ya da betik satırı yoktur; tüm arama ayarları `app.js` içindedir.
-- İstersen `SEARCH_TIMEOUT_MS` değerini 4000–30000 ms arasında değiştirebilirsin.
-- Dosyayı kaydet ve `main` dalına gönder; GitHub Pages 1–2 dakika içinde yeniden derler.
-
-## Adım 6 — Test et
+## Adım 5 — Test et
 
 1. Siteni yerelde veya canlıda aç:
    - Yerel: `python -m http.server 8080` → <http://localhost:8080>
    - Canlı: <https://www.androforge.online/>
 2. Şehir ve/veya ilgi alanı girip **Sinyalleri Yakala** düğmesine bas.
 3. Sonuç alanında:
-   - Mod etiketinin **Google JSON API** göründüğünü,
+   - Mod etiketinin **Google CSE** göründüğünü,
    - Önce "Sinyaller taranıyor…" iskelet kartlarının çıktığını,
    - Ardından platform rozetli, `@kullanıcıadı` çıkarımlı ve `#sinyal` vurgulu profil kartlarının listelendiğini kontrol et.
 4. Yeni bir profilde **Profili Aç / Mesaj At** düğmesine basıp profilin yeni sekmede açıldığını doğrula.
-5. Tarayıcı konsolunda kontrol et:
-
+5. İstersen tarayıcı konsolunda şunu çalıştır:
    ```js
-   window.Sinyal.version                          // "3.0.0"
-   window.Sinyal.CONFIG.GOOGLE_CSE_ID             // "4538487a101944674"
-   typeof window.Sinyal.CONFIG.GOOGLE_API_KEY     // "string"
-   window.Sinyal.buildApiRequestUrl({ city: "izmir", interest: "kahve", platform: "all", time: "all" })
-   // https://customsearch.googleapis.com/customsearch/v1?key=...&cx=...&q=...
+   window.Sinyal.getCseElement()   // null dönmemeli
    ```
 
-> **Reklam/izleme engelleyicileri:** `customsearch.googleapis.com` isteğini engelleyebilir. Bu durumda sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür.
+> **Reklam/izleme engelleyicileri:** `cse.google.com` betiğini veya isteklerini engelleyebilir. Bu durumda widget hiç yüklenmez ve sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür. Test ederken engelleyiciyi geçici olarak kapatmayı dene.
 
-### JSON API ile ilgili notlar
+### Widget ile ilgili notlar
 
+- Widget yalnızca veri kaynağıdır: `gcse-searchresults-only` kabı CSS ile görünmez yapılır, `data-overlayResults="false"` ile Google'ın overlay düzeni kapatılır. Google'ın sekmeleri, sayfalama bağlantıları, reklam alanı ve olası doğrulama mesajı sayfada görünmez.
+- Sonuçlar `rendered` callback'inin bu aramaya ait verdiği DOM düğümlerinden okunur; kapta önceki aramadan kalmış olabilecek eski düğümlere bakılmaz. Sonuç yoksa gizli kapta `.gs-no-results-result` görünür veya düğüm listesi boş gelir; Sinyal kendi "Bu frekansta sinyal bulunamadı." panelini gösterir.
 - Arama sorgusuna seçilen platforma göre `site:` operatörleri eklenir. Motorun **Sites to search** listesinde o alan adı yoksa o platformdan sonuç gelmez.
-- `Son 30 gün` seçildiğinde JSON API isteğine `dateRestrict=d30`, dış Google bağlantısına `&tbs=qdr:m` eklenir.
-- Günlük ücretsiz kota (mevcut müşteriler için 100 sorgu/gün) tüm ziyaretçilerle paylaşılır. Kota dolunca herkese "Google arama kotası doldu." paneli gösterilir; kota Pasifik saatiyle gece yarısı sıfırlanır.
-- API anahtarı statik sayfada herkese açıktır. Anahtarı yalnızca bu siteye HTTP referrer kısıtıyla sınırla; paylaşılmışsa veya sızmışsa Google Cloud Console'dan iptal edip yenisini oluştur.
-- Google, Custom Search JSON API'yi 20 Ocak 2026'dan itibaren yeni müşterilere kapatmıştır ve 1 Ocak 2027'de kullanımdan kaldıracaktır.
+- `Son 30 gün` seçildiğinde widget sorgusuna `after:YYYY-MM-DD` eklenir.
+- Google bazı ağlardan kısa süreli "Lütfen robot olmadığınızı doğrulayın." doğrulaması isteyebilir. Bu yanıt gizli widget kabında kalır; arama 12 saniye içinde sonuç alamazsa "Sonuçlar şu an alınamadı." mesajı görünür. Birkaç saniye bekleyip tekrar denemek genelde yeterlidir.
 
 ---
 
@@ -142,12 +110,11 @@ const CONFIG = {
 - [ ] Programmable Search Engine oluşturuldu.
 - [ ] `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me`, `youtube.com` eklendi.
 - [ ] Search engine ID (`cx`) kopyalandı.
-- [ ] Google Cloud projesinde **Custom Search API** etkinleştirildi.
-- [ ] API anahtarı oluşturuldu; HTTP referrer + API kısıtları uygulandı.
-- [ ] `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` ve `CONFIG.GOOGLE_API_KEY` güncellendi.
-- [ ] Sayfa yenilenip arama yapıldı; mod etiketi **Google JSON API** göründü.
+- [ ] `index.html` içindeki `cse.js` bağlantısındaki `cx` güncellendi.
+- [ ] `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` güncellendi.
+- [ ] Sayfa yenilenip arama yapıldı; mod etiketi **Google CSE** göründü.
+- [ ] `window.Sinyal.readRenderedResults()` gizli kaptaki sonuç düğümlerini döndürdü.
 - [ ] Kartlar, kullanıcı adları ve derin bağlantılar kontrol edildi.
-- [ ] (İsteğe bağlı) `window.Sinyal.classifyApiFailure(403, { error: { errors: [{ reason: "dailyLimitExceeded" }] } })` → `"quota"` döndüğü kontrol edildi.
 
 ---
 
@@ -155,31 +122,28 @@ const CONFIG = {
 
 | Belirti | Olası neden | Çözüm |
 |---|---|---|
-| Panel: **Arama servisine erişilemedi.** | HTTP 400/401/403: `API_KEY_INVALID` (yanlış anahtar), `API_KEY_HTTP_REFERRER_BLOCKED` (referer kısıtı), `PERMISSION_DENIED` (projenin Custom Search JSON API erişimi yok / API etkin değil) | Anahtarı ve `cx` değerini kontrol et; anahtar kısıtlarına site adresini ekle; Google Cloud Console'da Custom Search API'yi etkinleştir. `403 Permission denied on the service.` sürüyorsa proje API'ye erişemiyor olabilir (API yeni müşterilere kapalı). |
-| Panel: **Google arama kotası doldu.** | Günlük sorgu kotası doldu (tüm ziyaretçiler ortak) | Kota Pasifik saatiyle gece yarısı sıfırlanır; paneldeki "Aynı aramayı Google'da aç" bağlantısını kullan veya yarın tekrar dene. |
-| Panel: **Arama hızı sınırı aşıldı.** | Kısa sürede çok istek (HTTP 429 / `rateLimitExceeded`) | Birkaç saniye bekleyip tekrar dene. |
-| Panel: **Arama yapılandırması eksik.** | `GOOGLE_CSE_ID` veya `GOOGLE_API_KEY` boş ya da biçimi hatalı | `app.js` içindeki `CONFIG` değerlerini kontrol et; anahtar `AIza` ile başlayan 39 karakterlik bir dizedir. |
-| Panel: **Sonuçlar şu an alınamadı.** (zaman aşımı / ağ) | İstek 12 saniyede tamamlanmadı veya `customsearch.googleapis.com` adresine ulaşılamadı | Bağlantıyı, güvenlik duvarını veya reklam engelleyiciyi kontrol et; birkaç saniye sonra tekrar dene. |
-| Mod etiketi **Google JSON API** ama "Bu frekansta sinyal bulunamadı." | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
-| Kartlar hiç gelmiyor, konsolda hata yok | `index.html` içindeki `id="results-grid"` veya `app.js` betiği eksik/bozuk olabilir | `index.html` içinde `<script src="app.js" defer></script>` satırının durduğunu doğrula. |
+| Sonuç alanında "Sonuçlar şu an alınamadı." | `cse.js` yüklenemedi veya widget 12 saniye içinde yanıt vermedi | `cse.google.com` engelini kaldır (reklam/izleme engelleyici, kurumsal güvenlik duvarı); sayfayı yenile. |
+| Arama "Sonuçlar şu an alınamadı." ile bitiyor | Aynı ağdan çok sık veya otomatik arama yapılmış olabilir (Google robot doğrulaması) | Bir süre bekleyip tekrar dene; normal kullanımda nadiren görülür. |
+| Mod etiketi **Google CSE** ama "Bu frekansta sinyal bulunamadı." | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
+| Kartlar hiç gelmiyor, konsolda hata yok | `index.html` içindeki `data-gname` silinmiş veya değişmiş olabilir | Widget div'inde `class="gcse-searchresults-only"` ve `data-gname="sinyal-results"` olmalı; `CONFIG.GOOGLE_CSE_ID` ile `cx` aynı olmalı. |
+| Kartlar gelmiyor ama `window.Sinyal.readRenderedResults()` düğüm döndürüyor | `rendered` callback'i bu aramaya ait düğümleri iletmemiş olabilir | Sayfayı yenile; sorun sürerse gizli kaptaki DOM yapısını (`a.gs-title`, `.gs-snippet`) kontrol et. Güvenlik ağı 1500 ms sonra callback yükünü yine de kullanır. |
+| Widget'a ait Google paneli hiç görünmüyor | Tasarım gereği: widget yalnızca veri kaynağıdır | Normaldir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir. |
+| `window.Sinyal.getCseElement()` `null` dönüyor | CSE betiği yüklenmedi veya widget otomatik başlatılmadı | Ağ/engelleyici kontrolü yap; `index.html` içindeki `cse.js` script etiketinin durduğunu doğrula. |
 
 ---
 
 ## Güvenlik, gizlilik ve sınırlar
 
-- **Sunucu yok:** API anahtarı yalnızca tarayıcıda kullanılır; Sinyal hiçbir veriyi kendi sunucusuna göndermez.
-- **API anahtarı herkese açıktır:** Statik sitede anahtar kaynak kodda görünür. Google Cloud Console'da **Custom Search API** + **HTTP referrer** kısıtı uygula; anahtarı paylaşma, sızarsa iptal et.
-- **Çerez yok:** JSON API isteği `credentials: "omit"` ile yapılır; Sinyal Google'a çerez göndermez.
+- **Sunucu yok:** CSE kimliği yalnızca tarayıcıda kullanılır; Sinyal hiçbir veriyi kendi sunucusuna göndermez.
+- **API anahtarı yok:** Sinyal JSON API veya API anahtarı kullanmaz; yalnızca herkese açık `cx` değeri tarayıcıya gider.
 - **Günlük 10 profil sınırı istemci tarafındadır:** Sayaç `localStorage` içindeki `sinyal:profile-views:v1` kaydında tutulur. Tarayıcı geliştirici araçlarıyla veya site verileri silinerek aşılabilir; caydırıcı bir topluluk önlemidir, güvenlik kontrolü değildir.
 - **Spam filtresi istemci tarafındadır:** Başlık ve özet metninde spam kalıpları bulunan sonuçlar gizlenir, aynı kullanıcı adına ait tekrarların en güncel olanı bırakılır.
-- **Google koşulları:** Custom Search JSON API kullanımında Google API Hizmet Şartları ve Programmable Search Engine koşulları geçerlidir.
-- **Servis ömrü:** Google Custom Search JSON API 20 Ocak 2026'dan beri yeni müşterilere kapalıdır ve 1 Ocak 2027'de kullanımdan kalkacaktır.
+- **Google koşulları:** Element widget'ı kullanımında Google'ın Programmable Search Engine koşulları geçerlidir. Sinyal widget'ın görünen arayüzünü kendi kartları lehine gizler; arama Google Programmable Search üzerinden yapılmaya devam eder.
 
 ---
 
 ## Kaynaklar
 
-- Custom Search JSON API genel bakış: <https://developers.google.com/custom-search/v1/overview>
-- `cse.list` referansı: <https://developers.google.com/custom-search/v1/reference/rest/v1/cse/list>
 - Programmable Search Engine kontrol paneli: <https://programmablesearchengine.google.com/controlpanel/create>
-- API anahtarlarını kısıtlama: <https://cloud.google.com/docs/authentication/api-keys>
+- Programmable Search Element Control API: <https://developers.google.com/custom-search/docs/element>
+- Programmable Search Engine yardım merkezi: <https://support.google.com/programmable-search>
