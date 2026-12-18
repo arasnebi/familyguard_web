@@ -86,7 +86,7 @@
         "name": "Sinyal ücretli mi?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Google Programmable Search Element modunda Google'ın ek bağlantıları görünebilir."
+          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir."
         }
       },
       {
@@ -575,10 +575,10 @@
       <div class="results-grid" id="results-grid"></div>
       <div class="results-extra" id="results-extra"></div>
 
-      <div class="cse-shell" id="cse-shell" hidden>
-        <p class="cse-shell__label">Google Programmable Search · reklam içerebilir</p>
+      <div class="cse-shell" id="cse-shell" hidden aria-hidden="true">
+        <p class="cse-shell__label">Google Programmable Search veri kaynağı</p>
         <div class="cse-results-host">
-          <div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-linkTarget="_blank" data-safeSearch="active" data-resultSetSize="10" data-noResultsString="Bu frekans için sinyal bulunamadı."></div>
+          <div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-linkTarget="_blank" data-safeSearch="active" data-resultSetSize="10" data-overlayResults="false"></div>
         </div>
       </div>
     </section>
@@ -1059,15 +1059,15 @@
         </details>
         <details class="faq-item glass">
           <summary>Sinyal ücretli mi?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Google Programmable Search Element modunda Google’ın ek bağlantıları görünebilir.</p></div>
+          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Sinyalimden nasıl çıkarım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
           <div class="faq-answer"><p>Etiketi biyografinden veya gönderinden sildiğin an sinyalin kapanır. Arama motorunun dizini güncellemesi biraz sürebilir; önbellekteki eski kartları profilde kontrol edebilirsin.</p></div>
         </details>
         <details class="faq-item glass">
-          <summary>Neden bazen sonuçlar gelmiyor veya Google doğrulaması görünüyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Doğrulama ekranı görünürse birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
+          <summary>Neden bazen sonuçlar gelmiyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Doğrulama nedeniyle arama yanıtsız kalırsa “Sonuçlar şu an alınamadı.” mesajı görünür; birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Yorum ve önerilerimi nasıl paylaşırım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
@@ -1160,7 +1160,7 @@
         <a href="#topluluk">Topluluk</a>
       </nav>
     </div>
-    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Element modunda Google ek bağlantıları reklam içerebilir. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
+    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>

@@ -2293,28 +2293,40 @@ main {
   white-space: nowrap;
 }
 
-/* CSE Element modu: Google'ın ek bağlantı / reklam alanı */
+/* CSE Element yalnızca veri kaynağıdır: Google'ın kendi arayüzü (sekmeler,
+   sayfalama, reklamlar, overlay paneli ve beyaz modal perdesi) hiç görünmez.
+   Sonuçları Sinyal kartları ve boş durum paneli çizer. */
 .cse-shell {
-  margin-top: 16px;
-  padding: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: var(--radius-md);
-  background: rgba(2, 6, 23, 0.36);
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  background: none !important;
+  pointer-events: none;
 }
 
 .cse-shell__label {
-  margin: 0 0 10px;
-  color: var(--color-dim);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
-  line-height: 1.6;
-  text-transform: uppercase;
+  display: none !important;
 }
 
 .cse-results-host {
   min-width: 0;
-  overflow-x: auto;
+  height: 0;
+  overflow: hidden;
+}
+
+.cse-results-host .gsc-modal-background-image,
+.cse-results-host .gsc-results-wrapper-overlay,
+.cse-results-host .gsc-results-wrapper-nooverlay,
+.cse-results-host .gsc-results-close-btn,
+.cse-results-host iframe {
+  display: none !important;
 }
 
 .cse-results-host .gsc-control-cse,

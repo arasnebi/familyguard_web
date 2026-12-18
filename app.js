@@ -1978,14 +1978,17 @@
     };
     window.__sinyalCseReady = function (gname, query, promos, results) {
       if (gname !== CSE_GNAME) return false;
-      return handleElementReady(query, results);
+      handleElementReady(query, results);
+      /* Her durumda true: Google'ın varsayılan organik listesi ve kendi "sonuç
+         bulunamadı" ekranı hiçbir zaman basılmaz; görünümü Sinyal çizer. */
+      return true;
     };
   }
 
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "2.4.0",
+      version: "2.4.1",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildDorkUrl: buildSearchUrl,

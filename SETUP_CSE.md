@@ -1,4 +1,4 @@
-# Sinyal 2.4 — Google CSE Kurulum Rehberi
+# Sinyal 2.4.1 — Google CSE Kurulum Rehberi
 
 Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Element** widget'ını (`gcse-searchresults-only`) kullanır. API anahtarı, JSON API veya ücretli servis gerekmez.
 
@@ -16,15 +16,16 @@ Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Elemen
    ```html
    <div class="gcse-searchresults-only" id="sinyal-cse-results"
         data-gname="sinyal-results" data-linkTarget="_blank"
-        data-safeSearch="active" data-resultSetSize="10"></div>
+        data-safeSearch="active" data-resultSetSize="10"
+        data-overlayResults="false"></div>
    ```
 3. `index.html` içindeki küçük `window.__gcse.searchCallbacks` köprüsü, widget'ın `starting` ve `ready` callback'lerini `app.js` fonksiyonlarına iletir.
 4. Arama butonuna basıldığında `app.js` şunu çağırır:
    ```js
    google.search.cse.element.getElement("sinyal-results").execute(sorgu);
    ```
-5. Widget'ın `ready` callback'i organik sonuçları teslim eder. Callback `true` döndürdüğü için Google'ın varsayılan sonuç listesi basılmaz; Sinyal sonuçları **"Yakalanan Sinyaller"** kartları olarak sayfanın içinde gösterir.
-6. Sonuç 12 saniye içinde gelmezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür. Google robot doğrulaması döndürdüyse widget kendi mesajını ayrı kutuda gösterir.
+5. Widget'ın `ready` callback'i organik sonuçları teslim eder. Callback her zaman `true` döndürür; Google'ın varsayılan sonuç listesi ve kendi "sonuç bulunamadı" ekranı basılmaz. Sinyal sonuçları **"Yakalanan Sinyaller"** kartları olarak sayfanın içinde gösterir. Widget kabı CSS ile görünmez tutulur (`.cse-shell`): Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı sayfada hiç görünmez.
+6. Sonuç 12 saniye içinde gelmezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür. Google robot doğrulaması döndürdüyse bu yanıt gizli widget kabında kalır; kullanıcıya Google'ın doğrulama metni gösterilmez.
 
 ---
 
@@ -96,10 +97,10 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 
 ### Widget ile ilgili notlar
 
-- Google CSE callback'leri yalnızca organik sonuçları etkiler; reklam alanı ayrı kutuda ("Google Programmable Search · reklam içerebilir") görünmeye devam eder. Sinyal reklamları gizlemez.
+- Widget yalnızca veri kaynağıdır: `gcse-searchresults-only` kabı CSS ile görünmez yapılır, `data-overlayResults="false"` ile Google'ın overlay düzeni kapatılır. Google'ın sekmeleri, sayfalama bağlantıları, reklam alanı ve olası doğrulama mesajı sayfada görünmez.
 - Arama sorgusuna seçilen platforma göre `site:` operatörleri eklenir. Motorun **Sites to search** listesinde o alan adı yoksa o platformdan sonuç gelmez.
 - `Son 30 gün` seçildiğinde widget sorgusuna `after:YYYY-MM-DD` eklenir.
-- Google bazı ağlardan kısa süreli "Lütfen robot olmadığınızı doğrulayın." doğrulaması isteyebilir. Bu doğrulama widget kutusunda görünür; birkaç saniye bekleyip tekrar denemek genelde yeterlidir.
+- Google bazı ağlardan kısa süreli "Lütfen robot olmadığınızı doğrulayın." doğrulaması isteyebilir. Bu yanıt gizli widget kabında kalır; arama 12 saniye içinde sonuç alamazsa "Sonuçlar şu an alınamadı." mesajı görünür. Birkaç saniye bekleyip tekrar denemek genelde yeterlidir.
 
 ---
 
@@ -120,10 +121,10 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 | Belirti | Olası neden | Çözüm |
 |---|---|---|
 | Sonuç alanında "Sonuçlar şu an alınamadı." | `cse.js` yüklenemedi veya widget 12 saniye içinde yanıt vermedi | `cse.google.com` engelini kaldır (reklam/izleme engelleyici, kurumsal güvenlik duvarı); sayfayı yenile. |
-| Google "Lütfen robot olmadığınızı doğrulayın." gösteriyor | Aynı ağdan çok sık veya otomatik arama yapılmış | Bir süre bekleyip tekrar dene; normal kullanımda nadiren görülür. |
-| Mod etiketi **Google CSE** ama "Bu frekans için sinyal bulunamadı." | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
+| Arama "Sonuçlar şu an alınamadı." ile bitiyor | Aynı ağdan çok sık veya otomatik arama yapılmış olabilir (Google robot doğrulaması) | Bir süre bekleyip tekrar dene; normal kullanımda nadiren görülür. |
+| Mod etiketi **Google CSE** ama "Bu frekansta sinyal bulunamadı." | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
 | Kartlar hiç gelmiyor, konsolda hata yok | `index.html` içindeki `data-gname` silinmiş veya değişmiş olabilir | Widget div'inde `class="gcse-searchresults-only"` ve `data-gname="sinyal-results"` olmalı; `CONFIG.GOOGLE_CSE_ID` ile `cx` aynı olmalı. |
-| Reklam kutusu boş görünüyor | Google o sorgu için reklam döndürmemiş olabilir | Normaldir; organik sonuçlar Sinyal kartlarında gösterilir. |
+| Widget'a ait Google paneli hiç görünmüyor | Tasarım gereği: widget yalnızca veri kaynağıdır | Normaldir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir. |
 | `window.Sinyal.getCseElement()` `null` dönüyor | CSE betiği yüklenmedi veya widget otomatik başlatılmadı | Ağ/engelleyici kontrolü yap; `index.html` içindeki `cse.js` script etiketinin durduğunu doğrula. |
 
 ---
@@ -134,7 +135,7 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 - **API anahtarı yok:** Sinyal JSON API veya API anahtarı kullanmaz; yalnızca herkese açık `cx` değeri tarayıcıya gider.
 - **Günlük 10 profil sınırı istemci tarafındadır:** Sayaç `localStorage` içindeki `sinyal:profile-views:v1` kaydında tutulur. Tarayıcı geliştirici araçlarıyla veya site verileri silinerek aşılabilir; caydırıcı bir topluluk önlemidir, güvenlik kontrolü değildir.
 - **Spam filtresi istemci tarafındadır:** Başlık ve özet metninde spam kalıpları bulunan sonuçlar gizlenir, aynı kullanıcı adına ait tekrarların en güncel olanı bırakılır.
-- **Google koşulları:** Element widget'ı kullanımında Google'ın Programmable Search Engine koşulları ve reklam/çerez davranışı geçerlidir. Sinyal yalnızca organik sonuç listesini kendi kartlarıyla değiştirir; reklam alanını gizlemez.
+- **Google koşulları:** Element widget'ı kullanımında Google'ın Programmable Search Engine koşulları geçerlidir. Sinyal widget'ın görünen arayüzünü kendi kartları lehine gizler; arama Google Programmable Search üzerinden yapılmaya devam eder.
 
 ---
 

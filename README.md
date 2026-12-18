@@ -115,9 +115,9 @@ Uygulamanın normalizasyon davranışı:
 Sinyal 2.4 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
 
 - `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
-- Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results">` yer alır.
+- Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-overlayResults="false">` yer alır; kap CSS ile görünmez tutulur ve widget yalnızca veri kaynağı olarak çalışır.
 - Arama butonuna basıldığında `google.search.cse.element.getElement("sinyal-results").execute(sorgu)` çağrılır.
-- Widget'ın `searchCallbacks.web.ready` callback'i organik sonuçları alır; Google'ın varsayılan listesi gizlenir ve Sinyal kartları sayfa içinde çizilir.
+- Widget'ın `searchCallbacks.web.ready` callback'i organik sonuçları alır; callback her zaman `true` döndürür, Google'ın varsayılan listesi ve kendi "sonuç bulunamadı" ekranı basılmaz; Sinyal kartları sayfa içinde çizilir. Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir.
 - API anahtarı, JSON API veya ücretli servis gerekmez.
 
 > **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me` ve `youtube.com` bulunmalıdır.
@@ -175,7 +175,7 @@ Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğu
 4. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
 5. **Karıştırma:** Kalan kartlar her aramada rastgele sıraya sokulur.
 6. **Kart çizimi:** Platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
-7. **Hata durumu:** Google widget'ı 12 saniye içinde yanıt vermezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı gösterilir. Google robot doğrulaması döndürdüyse widget kendi mesajını ayrı kutuda gösterir.
+7. **Hata durumu:** Google widget'ı 12 saniye içinde yanıt vermezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı gösterilir. Google robot doğrulaması döndürdüyse yanıt gizli widget kabında kalır; kullanıcıya gösterilmez.
 
 ### Çalıştırma davranışı
 
@@ -426,7 +426,7 @@ Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları
 - Google her profili veya biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
 - Yeni Programmable Search Engine'ler yalnızca eklenen alan adlarında (en fazla 50) arayabilir; "Search the entire web" yeni motorlarda kullanılamaz.
 - Arama, `cse.google.com` üzerinden yüklenen ücretsiz HTML Element widget'ına bağlıdır; reklam/izleme engelleyicileri veya Google'ın robot doğrulaması aramayı geçici olarak engelleyebilir.
-- Widget'ın ek bağlantı/reklam alanı sayfada görünebilir; Sinyal reklamları gizlemez.
+- Widget yalnızca veri kaynağıdır: Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir.
 - Arama operatörleri biyografi alanını kesin olarak yalıtamaz. Üçüncü taraf gönderileri veya eski sayfalar sonuçlarda görünebilir.
 - Spam ve tekrar filtreleri istemci tarafında sezgisel çalışır; yanlış pozitif/negatif üretebilir.
 - Günlük 10 profil sınırı istemci tarafındadır ve tarayıcı verileri temizlenerek aşılabilir; sunucu taraflı bir güvenlik kontrolü değildir.
