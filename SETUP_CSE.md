@@ -1,4 +1,4 @@
-# Sinyal 2.2 — Google CSE Kurulum Rehberi
+# Sinyal 2.4 — Google CSE Kurulum Rehberi
 
 Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Element** widget'ını (`gcse-searchresults-only`) kullanır. API anahtarı, JSON API veya ücretli servis gerekmez.
 
@@ -46,6 +46,10 @@ Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Elemen
 - `reddit.com`
 - `threads.net`
 - `threads.com`
+- `tiktok.com`
+- `facebook.com`
+- `t.me`
+- `youtube.com`
 
 > **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Listede olmayan bir platformdan sonuç gelmez.
 
@@ -102,7 +106,7 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 ## Hızlı kontrol listesi
 
 - [ ] Programmable Search Engine oluşturuldu.
-- [ ] `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com` eklendi.
+- [ ] `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me`, `youtube.com` eklendi.
 - [ ] Search engine ID (`cx`) kopyalandı.
 - [ ] `index.html` içindeki `cse.js` bağlantısındaki `cx` güncellendi.
 - [ ] `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` güncellendi.

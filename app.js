@@ -6,7 +6,11 @@
     instagram: { label: "Instagram", domain: "instagram.com" },
     x: { label: "X / Twitter", domain: "x.com" },
     reddit: { label: "Reddit", domain: "reddit.com" },
-    threads: { label: "Threads", domain: "threads.net" }
+    threads: { label: "Threads", domain: "threads.net" },
+    tiktok: { label: "TikTok", domain: "tiktok.com" },
+    facebook: { label: "Facebook", domain: "facebook.com" },
+    telegram: { label: "Telegram", domain: "t.me" },
+    youtube: { label: "YouTube", domain: "youtube.com" }
   });
 
   const STORAGE_KEYS = Object.freeze({
@@ -16,7 +20,7 @@
   });
 
   /**
-   * SİNYAL 2.3 — ARAMA AYARLARI
+   * SİNYAL 2.4 — ARAMA AYARLARI
    * Kurulum adımları: SETUP_CSE.md
    *
    * Arama, Google Programmable Search Engine'in ücretsiz HTML Element
@@ -37,7 +41,11 @@
     instagram: "Instagram",
     x: "X",
     reddit: "Reddit",
-    threads: "Threads"
+    threads: "Threads",
+    tiktok: "TikTok",
+    facebook: "Facebook",
+    telegram: "Telegram",
+    youtube: "YouTube"
   });
 
   const SPAM_STEMS = Object.freeze([
@@ -51,7 +59,7 @@
   ]);
 
   const LIMITS = Object.freeze({ recent: 3, favorites: 6, field: 32 });
-  const ALL_PLATFORM_QUERY = "(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net)";
+  const ALL_PLATFORM_QUERY = "(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com)";
   /* Biyografiye yapıştırılan sinyal kodunun sonuna eklenen marka adresi. */
   const SIGNAL_SITE_SUFFIX = " | androforge.online";
 
@@ -702,6 +710,10 @@
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4l14 16M19 4 5 20"></path></svg>',
     reddit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.2" r="7"></circle><circle cx="9.2" cy="12.2" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="12.2" r="1.1" fill="currentColor" stroke="none"></circle><path d="M9.2 15.4c1.7 1.4 3.9 1.4 5.6 0"></path><path d="M12 6.3 13 3.4l3 1"></path><circle cx="16.4" cy="4.5" r=".9"></circle></svg>',
     threads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.7 11.2c-.3-2.8-1.8-4.3-4.3-4.3-2.8 0-4.9 2.2-4.9 5.1 0 2.9 2 5 4.8 5 2.1 0 3.8-1.1 4.4-2.8.5-1.3.1-2.6-1-3.2-1.1-.6-2.6-.3-3.4.6"></path><path d="M15.6 10.4c.5 3.8.2 5.8-.8 6.9-1.1 1.2-2.8 1.4-4.2.8"></path></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4v10.2a3.6 3.6 0 1 1-3.6-3.6"></path><path d="M13.5 4c.8 2.4 2.7 3.9 5.3 4.1"></path></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 20v-7.2h2.5l.4-2.8h-2.9V8.2c0-.8.3-1.4 1.5-1.4h1.5V4.3c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V10H9.4v2.8h2.5V20"></path></svg>',
+    telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 4.2 3.4 10.7l5.2 1.8 2 6.3 3-4.2 4.6 1.3 2.3-11.7Z"></path><path d="m8.6 12.5 7.9-5.1-5.5 5.9"></path></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3.5"></rect><path d="m10.2 9.4 4.4 2.6-4.4 2.6V9.4Z"></path></svg>',
     external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M19 5l-8 8"></path><path d="M11 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4"></path></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>',
@@ -713,14 +725,22 @@
     instagram: new Set(["p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal", "developer", "developers", "directory", "emails", "challenge", "invites", "lite", "web", "ads", "business", "creator", "music", "nametag", "privacy", "session", "static", "terms", "threads", "s", "share", "shop", "locations"]),
     x: new Set(["i", "home", "search", "explore", "hashtag", "intent", "share", "login", "logout", "signup", "settings", "messages", "notifications", "tos", "privacy", "about", "download", "jobs", "marketplace", "lists", "bookmarks", "communities", "premium", "verified", "en", "tr", "compose", "flow", "account", "oauth", "sessions"]),
     reddit: new Set(["r", "user", "u", "settings", "login", "register", "search", "submit", "wiki", "message", "messages", "notifications", "premium", "coins", "avatar", "live"]),
-    threads: new Set(["t", "search", "about", "login", "signup", "privacy", "terms", "explore", "activity", "insights", "settings"])
+    threads: new Set(["t", "search", "about", "login", "signup", "privacy", "terms", "explore", "activity", "insights", "settings"]),
+    tiktok: new Set(["video", "tag", "discover", "foryou", "explore", "live", "search", "following", "upload", "login", "signup", "about", "legal", "privacy", "business", "embed", "music", "share", "sticker", "creator", "community", "trending", "favorites", "messages", "inbox", "settings", "notifications", "friends", "for-you", "place", "p", "q"]),
+    facebook: new Set(["pages", "groups", "events", "watch", "marketplace", "gaming", "reel", "reels", "story", "stories", "login", "login.php", "signup", "reg", "share", "sharer", "sharer.php", "home.php", "hashtag", "search", "messages", "notifications", "bookmarks", "settings", "help", "about", "privacy", "policies", "policy.php", "ads", "business", "permalink.php", "photo.php", "photo", "photos", "video", "videos", "plugins", "dialog", "connect", "notes", "pokes", "nearby", "fundraisers", "offers", "jobs", "blog", "developers", "legal", "terms", "people", "public", "q", "l.php", "fbc", "watchparty"]),
+    telegram: new Set(["s", "addstickers", "addemoji", "addlist", "addtheme", "proxy", "socks", "joinchat", "share", "iv", "bg", "setlanguage", "confirmphone", "login", "dl", "c", "contact", "telegram", "telegramme", "about", "faq", "apps", "blog", "privacy", "tos", "help", "donate", "aerogram"]),
+    youtube: new Set(["watch", "shorts", "playlist", "results", "feed", "channel", "c", "user", "live", "embed", "v", "redirect", "about", "t", "ads", "premium", "music", "gaming", "kids", "account", "signin", "login", "logout", "upload", "create", "posts", "hashtag", "hashtags", "store", "movies", "sports", "podcasts", "attribution_link", "yts", "nocookie", "source"])
   };
 
   const HANDLE_FALLBACK = {
     instagram: /(?:^|[\s(\[])\@([A-Za-z0-9_](?:[A-Za-z0-9._]{0,28}[A-Za-z0-9_])?)/,
     threads: /(?:^|[\s(\[])\@([A-Za-z0-9_](?:[A-Za-z0-9._]{0,28}[A-Za-z0-9_])?)/,
     x: /(?:^|[\s(\[])\@([A-Za-z0-9_]{1,15})/,
-    reddit: /(?:^|[\s(\[])(?:u\/|user\/)([A-Za-z0-9_-]{2,32})/
+    reddit: /(?:^|[\s(\[])(?:u\/|user\/)([A-Za-z0-9_-]{2,32})/,
+    tiktok: /(?:^|[\s(\[])\@([A-Za-z0-9_](?:[A-Za-z0-9._]{0,22}[A-Za-z0-9_])?)/,
+    facebook: /(?:^|[\s(\[])\@([A-Za-z0-9.](?:[A-Za-z0-9.]{0,48}[A-Za-z0-9])?)/,
+    telegram: /(?:^|[\s(\[])(?:@|t\.me\/)([A-Za-z0-9_]{5,32})/,
+    youtube: /(?:^|[\s(\[])\@([A-Za-z0-9_.-]{2,50})/
   };
 
   const TURKISH_CHAR_CLASSES = Object.freeze({
@@ -811,6 +831,10 @@
     if (matches("x.com") || matches("twitter.com")) return "x";
     if (matches("reddit.com")) return "reddit";
     if (matches("threads.net") || matches("threads.com")) return "threads";
+    if (matches("tiktok.com")) return "tiktok";
+    if (matches("facebook.com") || matches("fb.com")) return "facebook";
+    if (matches("t.me") || matches("telegram.me")) return "telegram";
+    if (matches("youtube.com") || matches("youtu.be")) return "youtube";
     return "";
   }
 
@@ -821,6 +845,16 @@
     }
     if (platform === "x") return /^[A-Za-z0-9_]{1,15}$/.test(value);
     if (platform === "reddit") return /^[A-Za-z0-9_-]{2,32}$/.test(value);
+    if (platform === "tiktok") {
+      return /^[A-Za-z0-9._]{2,24}$/.test(value) && value.charAt(0) !== "." && value.charAt(value.length - 1) !== "." && value.indexOf("..") === -1;
+    }
+    if (platform === "facebook") {
+      return /^[A-Za-z0-9.]{2,50}$/.test(value) && value.charAt(0) !== "." && value.charAt(value.length - 1) !== "." && value.indexOf("..") === -1;
+    }
+    if (platform === "telegram") return /^[A-Za-z0-9_]{5,32}$/.test(value);
+    if (platform === "youtube") {
+      return /^[A-Za-z0-9_.-]{2,100}$/.test(value) && value.charAt(0) !== "." && value.charAt(0) !== "-" && value.charAt(value.length - 1) !== "." && value.charAt(value.length - 1) !== "-";
+    }
     return false;
   }
 
@@ -837,12 +871,16 @@
     if (platform === "instagram") return "https://www.instagram.com/" + encoded + "/";
     if (platform === "x") return "https://x.com/" + encoded;
     if (platform === "reddit") return "https://www.reddit.com/user/" + encoded + "/";
+    if (platform === "tiktok") return "https://www.tiktok.com/@" + encoded;
+    if (platform === "facebook") return "https://www.facebook.com/" + encoded;
+    if (platform === "telegram") return "https://t.me/" + encoded;
+    if (platform === "youtube") return "https://www.youtube.com/@" + encoded;
     return "https://www.threads.net/@" + encoded;
   }
 
   /**
    * Ham arama sonucu URL'sinden platformu, kullanıcı adını ve güvenli profil bağlantısını çıkarır.
-   * Yalnızca desteklenen dört platforma ait http(s) bağlantılarını kabul eder.
+   * Yalnızca desteklenen sekiz platforma ait http(s) bağlantılarını kabul eder.
    */
   function parseProfile(rawUrl, title, snippet) {
     let parsed;
@@ -863,6 +901,7 @@
     let username = "";
     let community = "";
     let communityPost = false;
+    let profileUrlOverride = "";
 
     if (platform === "instagram") {
       if (segments[0] === "stories" && isValidHandle(platform, segments[1])) {
@@ -889,6 +928,33 @@
       } else if (first && !reserved.has(first.toLowerCase()) && isValidHandle(platform, first)) {
         username = first;
       }
+    } else if (platform === "tiktok") {
+      const first = segments[0] || "";
+      if (first.charAt(0) === "@" && isValidHandle(platform, first.slice(1))) {
+        username = first.slice(1);
+      }
+    } else if (platform === "facebook") {
+      const first = segments[0] || "";
+      if (first && !reserved.has(first.toLowerCase()) && isValidHandle(platform, first)) {
+        username = first;
+      }
+    } else if (platform === "telegram") {
+      const firstLower = (segments[0] || "").toLowerCase();
+      const candidate = firstLower === "s" ? segments[1] || "" : segments[0] || "";
+      if (candidate && !reserved.has(candidate.toLowerCase()) && isValidHandle(platform, candidate)) {
+        username = candidate;
+      }
+    } else if (platform === "youtube") {
+      const first = segments[0] || "";
+      const firstLower = first.toLowerCase();
+      if (first.charAt(0) === "@" && isValidHandle(platform, first.slice(1))) {
+        username = first.slice(1);
+      } else if (firstLower === "channel" && /^UC[A-Za-z0-9_-]{20,24}$/.test(segments[1] || "")) {
+        username = segments[1];
+        profileUrlOverride = "https://www.youtube.com/channel/" + encodeURIComponent(username);
+      } else if ((firstLower === "c" || firstLower === "user") && isValidHandle(platform, segments[1] || "")) {
+        username = segments[1];
+      }
     }
 
     if (!username && (!community || communityPost)) {
@@ -909,7 +975,7 @@
       displayHandle = "@" + username;
       kindLabel = "Açık profil";
       profileKey = platform + ":@" + username.toLowerCase();
-      profileUrl = profilePageUrl(platform, username);
+      profileUrl = profileUrlOverride || profilePageUrl(platform, username);
     } else if (community) {
       displayHandle = "r/" + community;
       kindLabel = communityPost ? "Gönderi" : "Topluluk";
@@ -1919,7 +1985,7 @@
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "2.3.0",
+      version: "2.4.0",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildDorkUrl: buildSearchUrl,

@@ -4,7 +4,7 @@
 
 **Yayın adresi:** <https://www.androforge.online/> · **Depo:** [`arasnebi/familyguard_web`](https://github.com/arasnebi/familyguard_web) (kök dizin, GitHub Pages)
 
-Sinyal; Instagram, X/Twitter, Reddit ve Threads üzerinde insanların kendi profillerine eklediği `#sinyal` etiketlerini keşfetmek için geliştirilmiş, sunucusuz ve açık bir sosyal keşif protokolüdür. Klasik bir tanışma uygulamasının üyelik, profil veritabanı, eşleştirme algoritması veya kaydırma ekranı yoktur. Sinyal yalnızca üç şey yapar:
+Sinyal; Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram ve YouTube üzerinde insanların kendi profillerine eklediği `#sinyal` etiketlerini keşfetmek için geliştirilmiş, sunucusuz ve açık bir sosyal keşif protokolüdür. Klasik bir tanışma uygulamasının üyelik, profil veritabanı, eşleştirme algoritması veya kaydırma ekranı yoktur. Sinyal yalnızca üç şey yapar:
 
 1. Şehir, ilgi alanı, platform ve zaman filtresinden gelişmiş bir arama komutu derler.
 2. Kullanıcının biyografisine ekleyeceği standart `#sinyal` kodunu tarayıcı içinde üretir.
@@ -35,7 +35,9 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Arama için ücretsiz bir Google Programmable Search Engine kimliği (`cx`) yeterlidir; API anahtarı gerekmez.
 - **Site içi sonuçlar:** Arama butonu sayfaya gömülü `gcse-searchresults-only` widget'ını tetikler; callback ile alınan sonuçlar dış sekmeye yönlendirmeden **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listelenir.
 - **Ücretsiz CSE Element widget'ı:** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı kullanılır; JSON API veya API anahtarı yoktur.
-- **Dört platform:** Instagram, X/Twitter, Reddit, Threads veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
+- **Sekiz platform:** Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram, YouTube veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
+- **81 il listesi:** Şehir önerileri Türkiye'nin 81 ilini eksiksiz içerir (İzmit takma adıyla birlikte 82 seçenek); aynı liste kod üreticisinin şehir alanında da açılır.
+- **Geniş etiket listesi:** İlgi alanı önerilerinde 40'tan fazla etiket vardır; `aşk arıyorum`, `sevgili arıyorum`, `arkadaş arıyorum` gibi 30 arayış ifadesi ile `kahve`, `konser`, `kitap` gibi ilgi alanları bir arada sunulur.
 - **Kullanıcı adı çıkarımı:** Profil bağlantısından `@kullaniciadi` otomatik çıkarılır ve kartta kalın gösterilir.
 - **Vurgulama:** Biyografi özetinde `#sinyal`, şehir ve ilgi alanı Türkçe harf duyarlı biçimde vurgulanır.
 - **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
@@ -110,7 +112,7 @@ Uygulamanın normalizasyon davranışı:
 
 ## Arama modu ve kurulum
 
-Sinyal 2.3 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
+Sinyal 2.4 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
 
 - `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
 - Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results">` yer alır.
@@ -118,7 +120,7 @@ Sinyal 2.3 tek bir arama yolu kullanır: Google Programmable Search Engine'in ü
 - Widget'ın `searchCallbacks.web.ready` callback'i organik sonuçları alır; Google'ın varsayılan listesi gizlenir ve Sinyal kartları sayfa içinde çizilir.
 - API anahtarı, JSON API veya ücretli servis gerekmez.
 
-> **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net` ve `threads.com` bulunmalıdır.
+> **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me` ve `youtube.com` bulunmalıdır.
 
 Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 
@@ -153,7 +155,7 @@ https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmi
 `Tüm platformlar` seçildiğinde arama, desteklenen alan adlarıyla sınırlandırılır:
 
 ```text
-(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net) "#sinyal" "izmir" "kahve"
+(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com) "#sinyal" "izmir" "kahve"
 ```
 
 ### Son 30 gün filtresi
@@ -247,7 +249,7 @@ Sinyal'in hiçbir üyelik sistemi yoktur. Sayfayı kullanmak için kayıt olmak,
 - **Üyelik yok:** Hesap oluşturma veya giriş ekranı bulunmaz.
 - **Gmail / telefon istenmez:** Hiçbir form e-posta adresi ya da telefon numarası istemez.
 - **Veri toplama yok:** Analitik, takip pikseli veya reklam kimliği yoktur; arama geçmişi, favoriler ve günlük sayaç yalnızca cihazın `localStorage` alanında tutulur.
-- **Anonim ağa katılım:** `#sinyal [şehir] [ilgi alanı]` etiketini Instagram, X, Reddit veya Threads biyografine ekleyen herkes açık ağın parçası olur; sen de etiketi kullanarak ağa dahil olabilirsin.
+- **Anonim ağa katılım:** `#sinyal [şehir] [ilgi alanı]` etiketini Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube biyografine ekleyen herkes açık ağın parçası olur; sen de etiketi kullanarak ağa dahil olabilirsin.
 
 Sayfadaki tanıtım bölümleri bu ilkeleri görünür kılar: hero güven çipleri (`Kayıt yok`, `Gmail yok`, `Telefon yok`, `%100 anonim`), **Ağa Katıl** adımları, **Platformlar** kartları, **Uygulama Önizlemesi** illüstrasyonu ve **SSS** bölümü.
 
@@ -386,11 +388,11 @@ Spam kökleri `SPAM_STEMS`, ifadeleri `SPAM_PHRASES` sabitleriyle `app.js` için
 
 ### Şehir ve ilgi alanı önerileri
 
-Otomatik tamamlama seçenekleri `index.html` içindeki `city-suggestions` ve `interest-suggestions` `<datalist>` alanlarından düzenlenir.
+Otomatik tamamlama seçenekleri `index.html` içindeki `city-suggestions` ve `interest-suggestions` `<datalist>` alanlarından düzenlenir. `city-suggestions` Türkiye'nin 81 ilini ve İzmit takma adını içerir; `interest-suggestions` ise `aşk arıyorum`, `sevgili arıyorum`, `arkadaş arıyorum` dâhil 30 arayış ifadesi ile temel ilgi alanlarını bir arada sunar. Çok kelimeli bir etiket protokol kodunda tek kelimeye sıkıştırılır (`aşk arıyorum → askariyorum`).
 
 ### Platformlar
 
-Platform adları ve alan adları `app.js` içindeki `PLATFORMS` nesnesinde tanımlıdır. Yeni bir platform eklenirse `ALL_PLATFORM_QUERY`, `PLATFORM_BADGES`, `ICONS`, `RESERVED_SEGMENTS`, `HANDLE_FALLBACK`, `TURKISH_CHAR_CLASSES` (gerekiyorsa), `index.html` içindeki `<select>` seçenekleri ve CSE motorunun **Sites to search** listesi de güncellenmelidir.
+Platform adları ve alan adları `app.js` içindeki `PLATFORMS` nesnesinde tanımlıdır (Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram, YouTube). Yeni bir platform eklenirse `ALL_PLATFORM_QUERY`, `PLATFORM_BADGES`, `ICONS`, `RESERVED_SEGMENTS`, `HANDLE_FALLBACK`, `getPlatformForHost`, `isValidHandle`, `profilePageUrl`, `parseProfile` dalları, `style.css` içindeki platform renkleri, `index.html` içindeki `<select>` seçenekleri ve platform kartları ile CSE motorunun **Sites to search** listesi de güncellenmelidir.
 
 ### Depolama sınırları
 
