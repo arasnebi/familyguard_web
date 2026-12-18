@@ -161,7 +161,169 @@
         <p class="hero-note">Hesap açmadan, e-posta vermeden, uygulama indirmeden çalışır. Arama geçmişin ve favorilerin yalnızca bu cihazda saklanır.</p>
       </div>
       <figure class="hero-visual">
-        <img src="assets/hero-signal.svg" alt="Radar halkaları ortasında #sinyal izmir kahve etiketli bir profil kartı ve çevresinde aynı etiketle bulunan anonim profiller" width="720" height="560" decoding="async">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" role="img" aria-labelledby="hsTitle hsDesc">
+          <title id="hsTitle">Sinyal ağı</title>
+          <desc id="hsDesc">Radar halkaları ortasında #sinyal izmir kahve etiketli bir profil kartı ve çevresinde bu etiketle bulunan anonim profiller.</desc>
+          <defs>
+            <linearGradient id="hsBlue" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38bdf8"/>
+              <stop offset="1" stop-color="#10b981"/>
+            </linearGradient>
+            <linearGradient id="hsCard" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#111a2e"/>
+              <stop offset="1" stop-color="#0a1120"/>
+            </linearGradient>
+            <radialGradient id="hsGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="0.55" stop-color="#38bdf8" stop-opacity="0.08"/>
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="hsGlowGreen" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#10b981" stop-opacity="0.22"/>
+              <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hsSweep" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="hsGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="#94a3b8" stroke-opacity="0.07" stroke-width="1"/>
+            </pattern>
+            <clipPath id="hsFrame">
+              <rect x="18" y="18" width="684" height="524" rx="34"/>
+            </clipPath>
+          </defs>
+        
+          <!-- Çerçeve ve arka plan -->
+          <rect x="18" y="18" width="684" height="524" rx="34" fill="#0b1220" fill-opacity="0.55" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.5"/>
+          <g clip-path="url(#hsFrame)">
+            <rect x="18" y="18" width="684" height="524" fill="url(#hsGrid)"/>
+            <circle cx="360" cy="282" r="250" fill="url(#hsGlow)"/>
+            <circle cx="560" cy="120" r="210" fill="url(#hsGlowGreen)"/>
+            <circle cx="120" cy="470" r="190" fill="url(#hsGlowGreen)"/>
+          </g>
+        
+          <!-- Radar halkaları -->
+          <g fill="none" stroke="#38bdf8">
+            <circle cx="360" cy="282" r="72" stroke-opacity="0.42" stroke-width="1.2"/>
+            <circle cx="360" cy="282" r="122" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="2 7"/>
+            <circle cx="360" cy="282" r="172" stroke-opacity="0.22" stroke-width="1.2"/>
+            <circle cx="360" cy="282" r="222" stroke-opacity="0.15" stroke-width="1.2" stroke-dasharray="2 8"/>
+            <circle cx="360" cy="282" r="264" stroke-opacity="0.09" stroke-width="1"/>
+          </g>
+          <g stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.2" stroke-linecap="round">
+            <path d="M360 54v16M360 494v16M132 282h16M572 282h16"/>
+            <path d="M200.3 122.3l10 10M509.7 431.7l10 10M519.7 122.3l-10 10M210.3 431.7l-10 10" stroke-opacity="0.2"/>
+          </g>
+        
+          <!-- Radar tarama dilimi -->
+          <path d="M360 282 L360 60 A222 222 0 0 1 521.2 123.5 Z" fill="url(#hsSweep)" opacity="0.55"/>
+        
+          <!-- Bağlantı çizgileri -->
+          <g fill="none" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.4" stroke-dasharray="3 6" stroke-linecap="round">
+            <path d="M286 170 L240 126"/>
+            <path d="M286 366 L220 392"/>
+            <path d="M434 178 L486 142"/>
+            <path d="M434 318 L500 310"/>
+            <path d="M424 404 L444 452"/>
+          </g>
+          <g>
+            <circle cx="262" cy="147" r="3.2" fill="#38bdf8"/>
+            <circle cx="251" cy="380" r="3.2" fill="#10b981"/>
+            <circle cx="461" cy="160" r="3.2" fill="#38bdf8"/>
+            <circle cx="468" cy="314" r="3.2" fill="#10b981"/>
+            <circle cx="433" cy="428" r="3.2" fill="#38bdf8"/>
+          </g>
+        
+          <!-- Merkez profil kartı -->
+          <g>
+            <rect x="286" y="156" width="148" height="248" rx="24" fill="url(#hsCard)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+            <rect x="300" y="166" width="120" height="1.4" rx="0.7" fill="#7dd3fc" fill-opacity="0.4"/>
+            <rect x="334" y="174" width="52" height="6" rx="3" fill="#1e293b"/>
+        
+            <!-- Avatar -->
+            <circle cx="360" cy="218" r="28" fill="url(#hsBlue)"/>
+            <circle cx="360" cy="211" r="8" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M344 235c2.6-8.2 9-12.4 16-12.4S373.4 226.8 376 235" fill="#04121d" fill-opacity="0.82"/>
+        
+            <!-- İsim satırları -->
+            <rect x="322" y="256" width="76" height="7" rx="3.5" fill="#e2e8f0" fill-opacity="0.86"/>
+            <rect x="337" y="270" width="46" height="5" rx="2.5" fill="#64748b"/>
+        
+            <!-- Biyografi etiketi -->
+            <rect x="294" y="290" width="132" height="46" rx="11" fill="#38bdf8" fill-opacity="0.09" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.1"/>
+            <text x="360" y="312" text-anchor="middle" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#7dd3fc">#sinyal<tspan fill="#6ee7b7"> izmir kahve</tspan></text>
+            <text x="360" y="326" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="7.6" fill="#94a3b8" letter-spacing="0.06em">BİYOGRAFİDE YAŞAR</text>
+        
+            <!-- Durum rozeti -->
+            <rect x="310" y="348" width="100" height="22" rx="11" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.4" stroke-width="1"/>
+            <circle cx="323" cy="359" r="3.2" fill="#10b981"/>
+            <text x="333" y="362.4" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="9.4" font-weight="700" fill="#6ee7b7">Aktif sinyal</text>
+            <rect x="310" y="376" width="100" height="14" rx="7" fill="#94a3b8" fill-opacity="0.08"/>
+            <text x="360" y="385.8" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="7.4" fill="#94a3b8">hesap gerekmez</text>
+          </g>
+        
+          <!-- Yüzen profil çipleri -->
+          <!-- @kadikoy_kahve -->
+          <g>
+            <rect x="62" y="92" width="178" height="48" rx="15" fill="#0f172a" fill-opacity="0.94" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
+            <circle cx="86" cy="116" r="12" fill="url(#hsBlue)"/>
+            <circle cx="86" cy="112.6" r="3.4" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M79.6 122.4c1.4-3.4 4-5 6.4-5s5 1.6 6.4 5" fill="#04121d" fill-opacity="0.82"/>
+            <text x="106" y="113" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#f1f5f9">@kadikoy_kahve</text>
+            <text x="106" y="127" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.8" fill="#94a3b8">İstanbul · kahve · Sohbet</text>
+          </g>
+        
+          <!-- @izmir_kitap -->
+          <g>
+            <rect x="44" y="368" width="178" height="48" rx="15" fill="#0f172a" fill-opacity="0.94" stroke="#10b981" stroke-opacity="0.32" stroke-width="1.2"/>
+            <circle cx="68" cy="392" r="12" fill="url(#hsBlue)"/>
+            <circle cx="68" cy="388.6" r="3.4" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M61.6 398.4c1.4-3.4 4-5 6.4-5s5 1.6 6.4 5" fill="#04121d" fill-opacity="0.82"/>
+            <text x="88" y="389" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#f1f5f9">@izmir_kitap</text>
+            <text x="88" y="403" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.8" fill="#94a3b8">İzmir · kitap · Etkinlik</text>
+          </g>
+        
+          <!-- @istanbul_konser -->
+          <g>
+            <rect x="480" y="106" width="186" height="48" rx="15" fill="#0f172a" fill-opacity="0.94" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
+            <circle cx="504" cy="130" r="12" fill="url(#hsBlue)"/>
+            <circle cx="504" cy="126.6" r="3.4" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M497.6 136.4c1.4-3.4 4-5 6.4-5s5 1.6 6.4 5" fill="#04121d" fill-opacity="0.82"/>
+            <text x="524" y="127" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#f1f5f9">@istanbul_konser</text>
+            <text x="524" y="141" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.8" fill="#94a3b8">İstanbul · konser · Etkinlik</text>
+          </g>
+        
+          <!-- @ankara_masa -->
+          <g>
+            <rect x="500" y="284" width="170" height="48" rx="15" fill="#0f172a" fill-opacity="0.94" stroke="#10b981" stroke-opacity="0.32" stroke-width="1.2"/>
+            <circle cx="524" cy="308" r="12" fill="url(#hsBlue)"/>
+            <circle cx="524" cy="304.6" r="3.4" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M517.6 314.4c1.4-3.4 4-5 6.4-5s5 1.6 6.4 5" fill="#04121d" fill-opacity="0.82"/>
+            <text x="544" y="305" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#f1f5f9">@ankara_masa</text>
+            <text x="544" y="319" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.8" fill="#94a3b8">Ankara · masa oyunu</text>
+          </g>
+        
+          <!-- @threads_sinyal -->
+          <g>
+            <rect x="430" y="448" width="186" height="48" rx="15" fill="#0f172a" fill-opacity="0.94" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
+            <circle cx="454" cy="472" r="12" fill="url(#hsBlue)"/>
+            <circle cx="454" cy="468.6" r="3.4" fill="#04121d" fill-opacity="0.82"/>
+            <path d="M447.6 478.4c1.4-3.4 4-5 6.4-5s5 1.6 6.4 5" fill="#04121d" fill-opacity="0.82"/>
+            <text x="474" y="469" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#f1f5f9">@threads_sinyal</text>
+            <text x="474" y="483" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.8" fill="#94a3b8">Threads · yazılım · Spor</text>
+          </g>
+        
+          <!-- Küçük süslemeler -->
+          <g fill="#38bdf8" fill-opacity="0.5">
+            <circle cx="640" cy="398" r="2.4"/>
+            <circle cx="78" cy="210" r="2.4"/>
+            <circle cx="628" cy="218" r="1.8" fill="#10b981"/>
+            <circle cx="96" cy="56" r="1.8" fill="#10b981"/>
+            <path d="M644 440h10M649 435v10" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M56 300h10M61 295v10" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+        </svg>
       </figure>
     </section>
 
@@ -375,7 +537,7 @@
         <div class="signal-result">
           <span class="signal-result__label">SENİN SİNYALİN</span>
           <output id="signal-output" for="signal-city signal-interest" aria-live="polite">
-            <code id="signal-code">#sinyal [sehir] [ilgi_alani]</code>
+            <code id="signal-code">#sinyal [sehir] [ilgi_alani] | androforge.online</code>
           </output>
           <button class="copy-button" id="copy-signal" type="button" disabled>
             <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
@@ -527,7 +689,149 @@
           <span></span><span></span><span></span>
           <p>www.androforge.online</p>
         </div>
-        <img src="assets/app-preview.png" alt="Sinyal arama sonuç ekranı: İzmir kahve sinyali için yakalanan profil kartları ve günlük kota göstergesi" width="1060" height="1156" loading="lazy" decoding="async">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1156" width="1060" height="1156" role="img" aria-labelledby="pvTitle pvDesc">
+          <title id="pvTitle">Sinyal sonuç ekranı önizlemesi</title>
+          <desc id="pvDesc">Yakalanan Sinyaller başlığı altında İzmir kahve araması için platform rozetli, kullanıcı adlı ve vurgulu biyografi özetli altı profil kartı; üstte günlük kota göstergesi.</desc>
+          <defs>
+            <linearGradient id="pvBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0b1424"/>
+              <stop offset="1" stop-color="#070c17"/>
+            </linearGradient>
+            <radialGradient id="pvGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity="0.16"/>
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="pvGlowGreen" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#10b981" stop-opacity="0.14"/>
+              <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pvCard" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#101b30"/>
+              <stop offset="1" stop-color="#0b1324"/>
+            </linearGradient>
+            <linearGradient id="pvButton" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity="0.2"/>
+              <stop offset="1" stop-color="#10b981" stop-opacity="0.16"/>
+            </linearGradient>
+            <pattern id="pvGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.05" stroke-width="1"/>
+            </pattern>
+          </defs>
+        
+          <rect width="1060" height="1156" fill="url(#pvBg)"/>
+          <rect width="1060" height="1156" fill="url(#pvGrid)"/>
+          <circle cx="920" cy="60" r="330" fill="url(#pvGlow)"/>
+          <circle cx="120" cy="1080" r="300" fill="url(#pvGlowGreen)"/>
+        
+          <!-- Başlık ve mod etiketi -->
+          <text x="44" y="104" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="31" font-weight="800" fill="#f1f5f9" letter-spacing="-0.3">Yakalanan Sinyaller</text>
+          <text x="44" y="130" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.6" fill="#94a3b8">#sinyal izmir kahve · Tüm platformlar · Tüm zamanlar</text>
+          <rect x="44" y="40" width="158" height="26" rx="13" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.35"/>
+          <circle cx="60" cy="53" r="3.4" fill="#10b981"/>
+          <text x="72" y="57" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#6ee7b7">SİNYAL TARAMASI</text>
+          <rect x="900" y="62" width="116" height="32" rx="16" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.42"/>
+          <circle cx="918" cy="78" r="3.6" fill="#38bdf8"/>
+          <text x="930" y="82.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" font-weight="700" fill="#7dd3fc">Google CSE</text>
+        
+          <!-- Günlük kota çubuğu -->
+          <rect x="44" y="152" width="972" height="50" rx="15" fill="#0d1729" stroke="#94a3b8" stroke-opacity="0.16"/>
+          <text x="64" y="182" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.8" font-weight="600" fill="#cbd5e1">Bugün 0/10 profil görüntülendi</text>
+          <rect x="640" y="171" width="352" height="10" rx="5" fill="#94a3b8" fill-opacity="0.16"/>
+        
+          <!-- Profil kartları -->
+          <g>
+            <rect x="44" y="220" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="66" y="240" width="106" height="30" rx="15" fill="#ec4899" fill-opacity="0.13" stroke="#ec4899" stroke-opacity="0.45"/>
+            <circle cx="82" cy="255" r="3.2" fill="#ec4899"/>
+            <text x="93" y="259.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#f9a8d4">Instagram</text>
+            <text x="498" y="259.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">instagram.com</text>
+            <text x="66" y="310" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@alsancak_kahve</text>
+            <text x="66" y="350" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">İzmir'de yeni arkadaşlarla kahve buluşmaları</text>
+            <text x="66" y="374" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">düzenliyorum. <tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M66 426H498" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="66" y="464" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="300" y="442" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="399.0" y="467.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <g>
+            <rect x="540" y="220" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="562" y="240" width="108" height="30" rx="15" fill="#cbd5e1" fill-opacity="0.13" stroke="#94a3b8" stroke-opacity="0.45"/>
+            <circle cx="578" cy="255" r="3.2" fill="#cbd5e1"/>
+            <text x="589" y="259.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#e2e8f0">X / Twitter</text>
+            <text x="994" y="259.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">x.com</text>
+            <text x="562" y="310" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@izmir_gezgin</text>
+            <text x="562" y="350" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Kordon'da gün batımı ve en iyi kahve durakları.</text>
+            <text x="562" y="374" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Her hafta yeni rota: <tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M562 426H994" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="562" y="464" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="796" y="442" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="895.0" y="467.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <g>
+            <rect x="44" y="520" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="66" y="540" width="90" height="30" rx="15" fill="#f97316" fill-opacity="0.13" stroke="#f97316" stroke-opacity="0.45"/>
+            <circle cx="82" cy="555" r="3.2" fill="#f97316"/>
+            <text x="93" y="559.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#fdba74">Reddit</text>
+            <text x="498" y="559.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">reddit.com</text>
+            <text x="66" y="610" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@kordon_kitapligi</text>
+            <text x="66" y="650" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">İzmir kitap ve kahve buluşmalarına katılmak</text>
+            <text x="66" y="674" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">isteyenler yazsın. <tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M66 726H498" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="66" y="764" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="300" y="742" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="399.0" y="767.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <g>
+            <rect x="540" y="520" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="562" y="540" width="96" height="30" rx="15" fill="#a78bfa" fill-opacity="0.13" stroke="#a78bfa" stroke-opacity="0.45"/>
+            <circle cx="578" cy="555" r="3.2" fill="#a78bfa"/>
+            <text x="589" y="559.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#c4b5fd">Threads</text>
+            <text x="994" y="559.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">threads.net</text>
+            <text x="562" y="610" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@ege_sinema</text>
+            <text x="562" y="650" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Açık hava sineması öncesi kahve molası.</text>
+            <text x="562" y="674" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8"><tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M562 726H994" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="562" y="764" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="796" y="742" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="895.0" y="767.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <g>
+            <rect x="44" y="820" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="66" y="840" width="106" height="30" rx="15" fill="#ec4899" fill-opacity="0.13" stroke="#ec4899" stroke-opacity="0.45"/>
+            <circle cx="82" cy="855" r="3.2" fill="#ec4899"/>
+            <text x="93" y="859.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#f9a8d4">Instagram</text>
+            <text x="498" y="859.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">instagram.com</text>
+            <text x="66" y="910" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@bornova_kosu</text>
+            <text x="66" y="950" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Sabah koşusu sonrası Kordon'da kahve.</text>
+            <text x="66" y="974" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Herkes davetli. <tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M66 1026H498" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="66" y="1064" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="300" y="1042" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="399.0" y="1067.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <g>
+            <rect x="540" y="820" width="476" height="280" rx="22" fill="url(#pvCard)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2"/>
+            <rect x="562" y="840" width="108" height="30" rx="15" fill="#cbd5e1" fill-opacity="0.13" stroke="#94a3b8" stroke-opacity="0.45"/>
+            <circle cx="578" cy="855" r="3.2" fill="#cbd5e1"/>
+            <text x="589" y="859.2" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="700" fill="#e2e8f0">X / Twitter</text>
+            <text x="994" y="859.2" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.4" fill="#64748b">x.com</text>
+            <text x="562" y="910" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="700" fill="#f8fafc">@izmir_konser</text>
+            <text x="562" y="950" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">Bu hafta sonu İzmir'de konser var;</text>
+            <text x="562" y="974" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.4" fill="#94a3b8">öncesinde kahve? <tspan fill="#7dd3fc" font-weight="700">#sinyal izmir kahve</tspan></text>
+            <path d="M562 1026H994" stroke="#94a3b8" stroke-opacity="0.14"/>
+            <text x="562" y="1064" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.4" fill="#64748b">Profil</text>
+            <rect x="796" y="1042" width="198" height="40" rx="12" fill="url(#pvButton)" stroke="#38bdf8" stroke-opacity="0.42"/>
+            <text x="895.0" y="1067.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.4" font-weight="700" fill="#7dd3fc">Profili Aç / Mesaj At →</text>
+          </g>
+        
+          <!-- Özet satırı -->
+          <text x="530" y="1136" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.6" fill="#64748b">6 sinyal yakalandı · 1 spam gizlendi · 1 tekrar eden profil gizlendi</text>
+        </svg>
       </figure>
 
       <ul class="preview-points">

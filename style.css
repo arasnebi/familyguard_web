@@ -1638,6 +1638,10 @@ main {
   line-height: 1.65;
 }
 
+.limit-warning[hidden] {
+  display: none !important;
+}
+
 .limit-warning > div {
   min-width: 0;
 }
@@ -2645,7 +2649,7 @@ main {
   margin: 0;
 }
 
-.hero-visual img {
+.hero-visual svg {
   display: block;
   width: 100%;
   max-width: 540px;
@@ -2980,7 +2984,7 @@ main {
   white-space: nowrap;
 }
 
-.preview-window img {
+.preview-window svg {
   display: block;
   width: 100%;
   height: auto;
@@ -3554,7 +3558,7 @@ main {
     margin-left: 0;
   }
 
-  .hero-visual img {
+  .hero-visual svg {
     max-width: 100%;
   }
 
@@ -3608,7 +3612,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .cta-button,
-  .hero-visual img {
+  .hero-visual svg {
     transition: none;
   }
 }

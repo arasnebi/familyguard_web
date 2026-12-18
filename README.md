@@ -39,11 +39,11 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **Kullanıcı adı çıkarımı:** Profil bağlantısından `@kullaniciadi` otomatik çıkarılır ve kartta kalın gösterilir.
 - **Vurgulama:** Biyografi özetinde `#sinyal`, şehir ve ilgi alanı Türkçe harf duyarlı biçimde vurgulanır.
 - **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
-- **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sınır dolunca uyarı gösterilir.
+- **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sayaç 10/10'a ulaştığında uyarı kutusu görünür (varsayılan olarak gizlidir).
 - **Sonuç karıştırma:** Eşleşen sonuçların sırası her aramada hafifçe karıştırılır; aynı profillerin sürekli en üstte çıkması engellenir.
 - **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Element widget sorgusuna `after:YYYY-MM-DD`, dış Google bağlantısına `&tbs=qdr:m` ekler.
 - **Türkçe normalizasyon:** `İzmir → izmir`, `Eskişehir → eskisehir`, `koşu → kosu` gibi ASCII uyumlu protokol etiketleri üretir.
-- **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller.
+- **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller; kopyalanan metnin sonuna marka adresi (`| androforge.online`) eklenir.
 - **Niyet rozetleri:** `Sohbet & Kahve`, `Etkinlik & Konser`, `Spor & Yürüyüş` rozetleri koda eklenebilir.
 - **Tek tıkla kopyalama:** Clipboard API desteklenmeyen ortamlarda alternatif kopyalama yöntemi kullanır.
 - **Son aramalar:** Son üç arama yalnızca kullanıcının tarayıcısında saklanır ve tek tıkla tekrar çalıştırılabilir.
@@ -52,7 +52,7 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **İskelet yükleme:** Sonuçlar beklenirken "Sinyaller taranıyor…" nabız animasyonu ve iskelet kartlar gösterilir.
 - **Erişilebilir ve responsive:** Mobilde tek sütun, masaüstünde iki sütun kart ızgarası; klavye odakları, ARIA canlı bölgeleri ve azaltılmış hareket desteği içerir.
 - **Kayıtsız ve anonim kullanım:** Üyelik, Gmail, telefon numarası, şifre veya doğrulama yoktur; tüm sayfa hesap açmadan kullanılır.
-- **Zengin tanıtım:** Radar görselli hero, güven çipleri, **Ağa Katıl** adımları, platform kartları, gerçek arayüzden **Uygulama Önizlemesi** görseli ve **SSS** bölümü.
+- **Zengin tanıtım:** Inline SVG radar hero illüstrasyonu, güven çipleri, **Ağa Katıl** adımları, platform kartları, **Uygulama Önizlemesi** vektör illüstrasyonu ve **SSS** bölümü.
 - **Topluluk defteri:** Ziyaretçiler rumuzla yorum veya öneri yazar; gönderi önceden doldurulmuş GitHub Issues taslağına dönüşür, son kayıtlar GitHub API'den anonim okunur ve cihazda önbelleğe alınır.
 - **Harici kütüphane yok:** Saf HTML5, Modern CSS3 ve Vanilla JavaScript.
 
@@ -61,24 +61,26 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 ### Temel biçim
 
 ```text
-#sinyal [sehir] [ilgi_alani]
+#sinyal [sehir] [ilgi_alani] | androforge.online
 ```
 
 Örnekler:
 
 ```text
-#sinyal izmir kahve
-#sinyal istanbul konser
-#sinyal ankara masaoyunu
-#sinyal eskisehir kitap
+#sinyal izmir kahve | androforge.online
+#sinyal istanbul konser | androforge.online
+#sinyal ankara masaoyunu | androforge.online
+#sinyal eskisehir kitap | androforge.online
 ```
 
 Niyet rozeti eklenmiş biçim:
 
 ```text
-#sinyal izmir kahve [Sohbet & Kahve]
-#sinyal istanbul konser [Etkinlik & Konser] [Spor & Yürüyüş]
+#sinyal izmir kahve [Sohbet & Kahve] | androforge.online
+#sinyal istanbul konser [Etkinlik & Konser] [Spor & Yürüyüş] | androforge.online
 ```
+
+> Üretici, marka koruması ve siteye trafik için kopyalanan metnin sonuna `| androforge.online` ekler. Arama sorgusu yalnızca `#sinyal` ve alan kelimelerine baktığı için bu ek aramayı etkilemez.
 
 ### Alan kuralları
 
@@ -108,7 +110,7 @@ Uygulamanın normalizasyon davranışı:
 
 ## Arama modu ve kurulum
 
-Sinyal 2.2 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
+Sinyal 2.3 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
 
 - `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
 - Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results">` yer alır.
@@ -247,7 +249,7 @@ Sinyal'in hiçbir üyelik sistemi yoktur. Sayfayı kullanmak için kayıt olmak,
 - **Veri toplama yok:** Analitik, takip pikseli veya reklam kimliği yoktur; arama geçmişi, favoriler ve günlük sayaç yalnızca cihazın `localStorage` alanında tutulur.
 - **Anonim ağa katılım:** `#sinyal [şehir] [ilgi alanı]` etiketini Instagram, X, Reddit veya Threads biyografine ekleyen herkes açık ağın parçası olur; sen de etiketi kullanarak ağa dahil olabilirsin.
 
-Sayfadaki tanıtım bölümleri bu ilkeleri görünür kılar: hero güven çipleri (`Kayıt yok`, `Gmail yok`, `Telefon yok`, `%100 anonim`), **Ağa Katıl** adımları, **Platformlar** kartları, gerçek arayüzden **Uygulama Önizlemesi** ve **SSS** bölümü.
+Sayfadaki tanıtım bölümleri bu ilkeleri görünür kılar: hero güven çipleri (`Kayıt yok`, `Gmail yok`, `Telefon yok`, `%100 anonim`), **Ağa Katıl** adımları, **Platformlar** kartları, **Uygulama Önizlemesi** illüstrasyonu ve **SSS** bölümü.
 
 ## Topluluk defteri (yorum ve öneri)
 
@@ -269,8 +271,8 @@ familyguard_web/
 ├── style.css                   # Mobil öncelikli, koyu glassmorphism tasarım, kart ve bölüm stilleri
 ├── app.js                      # CONFIG, arama modları, kart üretimi, filtreler, kota, topluluk defteri
 ├── assets/
-│   ├── hero-signal.svg         # Hero radar ve profil görseli (elle yazılmış SVG)
-│   └── app-preview.png         # Gerçek arayüzden sonuç ekranı görüntüsü (önizleme)
+│   ├── hero-signal.svg         # Hero radar illüstrasyonu (index.html içine inline SVG olarak gömülü)
+│   └── app-preview.svg         # Sonuç ekranı önizleme illüstrasyonu (inline SVG; bağımsız kopya)
 ├── SETUP_CSE.md                # Google CSE kimliğini 3 dakikada oluşturma rehberi
 ├── og-cover.png                # Sosyal medya paylaşım görseli (1200 × 630)
 ├── favicon.svg                 # Site ikonu

@@ -16,7 +16,7 @@
   });
 
   /**
-   * SİNYAL 2.2 — ARAMA AYARLARI
+   * SİNYAL 2.3 — ARAMA AYARLARI
    * Kurulum adımları: SETUP_CSE.md
    *
    * Arama, Google Programmable Search Engine'in ücretsiz HTML Element
@@ -52,6 +52,8 @@
 
   const LIMITS = Object.freeze({ recent: 3, favorites: 6, field: 32 });
   const ALL_PLATFORM_QUERY = "(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net)";
+  /* Biyografiye yapıştırılan sinyal kodunun sonuna eklenen marka adresi. */
+  const SIGNAL_SITE_SUFFIX = " | androforge.online";
 
   const state = {
     city: "",
@@ -157,7 +159,7 @@
     state.badges.forEach(function (badge) {
       signal += " [" + badge + "]";
     });
-    return signal;
+    return signal + SIGNAL_SITE_SUFFIX;
   }
 
   function getSignalLabel(criteria) {
@@ -276,7 +278,7 @@
 
     elements.signalCode.textContent = hasAnyValue
       ? getSignalText(criteria)
-      : "#sinyal [sehir] [ilgi_alani]";
+      : "#sinyal [sehir] [ilgi_alani] | androforge.online";
     elements.signalOutput.classList.toggle("is-placeholder", !hasAnyValue);
     elements.copySignal.disabled = !complete;
     elements.signalOutput.title = complete ? "Biyografine yapıştırmaya hazır" : "Şehir ve ilgi alanını birlikte yaz";
@@ -683,6 +685,7 @@
     favoriteSearches = loadStoredRecords(STORAGE_KEYS.favorites).slice(0, LIMITS.favorites);
     bindEvents();
     renderAll();
+    if (elements.limitWarning) elements.limitWarning.hidden = true;
     updateQuotaUI();
     initFeedback();
   }
@@ -1123,7 +1126,8 @@
     elements.quotaFill.style.width = Math.min(100, Math.round((used / max) * 100)) + "%";
     elements.quotaMeter.setAttribute("aria-valuenow", String(Math.min(used, max)));
     elements.quotaMeter.setAttribute("aria-valuemax", String(max));
-    elements.limitWarning.hidden = !(full && searchState.view === "cards" && !elements.results.hidden);
+    /* Uyarı varsayılan olarak gizlidir; yalnızca sayaç 10/10'a ulaştığında görünür. */
+    elements.limitWarning.hidden = !full;
   }
 
   /* Arama vurgusu: #sinyal, şehir ve ilgi alanı için Türkçe harf duyarlı eşleşme. */
@@ -1425,10 +1429,6 @@
     elements.resultsExtra.replaceChildren();
   }
 
-  function showLimitWarning() {
-    if (elements.limitWarning) elements.limitWarning.hidden = false;
-  }
-
   /** Kart tıklamalarını yakalar: kota kontrolü ve komut kopyalama eylemleri. */
   function handleResultsClick(event) {
     if (event.type === "auxclick" && event.button !== 1) return;
@@ -1449,7 +1449,6 @@
       if (!decision.allowed) {
         event.preventDefault();
         updateQuotaUI();
-        showLimitWarning();
         showToast(LIMIT_TOAST);
         return;
       }
@@ -1920,7 +1919,7 @@
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "2.2.0",
+      version: "2.3.0",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildDorkUrl: buildSearchUrl,
