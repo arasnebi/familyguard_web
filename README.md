@@ -112,7 +112,7 @@ Uygulamanın normalizasyon davranışı:
 
 ## Arama modu ve kurulum
 
-Sinyal 2.4 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
+Sinyal 2.4.1 tek bir arama yolu kullanır: Google Programmable Search Engine'in ücretsiz HTML Element widget'ı.
 
 - `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
 - Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-overlayResults="false">` yer alır; kap CSS ile görünmez tutulur ve widget yalnızca veri kaynağı olarak çalışır.
