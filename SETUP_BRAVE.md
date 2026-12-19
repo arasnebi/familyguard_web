@@ -80,7 +80,7 @@ const CONFIG = {
 2. Geliştirici araçları → **Network** sekmesinde `sinyal-brave.arasmelih35.workers.dev/search?q=...` isteğini gör.
 3. **Console**'da:
    ```js
-   window.Sinyal.version                    // "3.2.0"
+   window.Sinyal.version                    // "3.2.1"
    window.Sinyal.getConfiguredMode()        // "hybrid"
    window.Sinyal.buildBraveRequestUrl({ platform: "all", city: "izmir", interest: "kahve", time: "all" }, "full")
    ```

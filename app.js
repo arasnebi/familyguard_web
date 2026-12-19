@@ -2509,7 +2509,7 @@
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "3.2.0",
+      version: "3.2.1",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
       buildScopedQuery: buildSearchQueryFor,
