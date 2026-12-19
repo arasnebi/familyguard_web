@@ -4,7 +4,7 @@
   const PLATFORMS = Object.freeze({
     all: { label: "Tüm platformlar", domain: "" },
     instagram: { label: "Instagram", domain: "instagram.com" },
-    x: { label: "X / Twitter", domain: "x.com" },
+    x: { label: "X / Twitter", domain: "twitter.com" },
     reddit: { label: "Reddit", domain: "reddit.com" },
     threads: { label: "Threads", domain: "threads.net" },
     tiktok: { label: "TikTok", domain: "tiktok.com" },
@@ -62,7 +62,7 @@
 
   const PLATFORM_BADGES = Object.freeze({
     instagram: "Instagram",
-    x: "X",
+    x: "twitter",
     reddit: "Reddit",
     threads: "Threads",
     tiktok: "TikTok",
@@ -82,7 +82,7 @@
   ]);
 
   const LIMITS = Object.freeze({ recent: 3, favorites: 6, field: 32 });
-  const ALL_PLATFORM_QUERY = "(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com)";
+  const ALL_PLATFORM_QUERY = "(site:instagram.com OR site:twitter.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com)";
   /* Biyografiye yapıştırılan sinyal kodunun sonuna eklenen marka adresi. */
   const SIGNAL_SITE_SUFFIX = " | androforge.online";
 
