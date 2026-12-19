@@ -34,7 +34,7 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 
 - **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Google araması için ücretsiz bir Programmable Search Engine kimliği (`cx`) yeterlidir; Brave katmanı isteğe bağlıdır ve ücretsiz Cloudflare Worker köprüsüyle çalışır.
 - **Site içi sonuçlar:** Arama butonu, gizli Google CSE Element widget'ını ve (yapılandırılmışsa) Brave Worker köprüsünü paralel çalıştırır; iki kaynağın sonuçları tek havuzda URL/profil tekilleştirmesiyle birleştirilip **"Yakalanan Sinyaller"** başlığı altında koyu temalı profil kartları olarak listelenir. Dış arama motoruna yönlendirme yapılmaz.
-- **Hibrit arama (Google CSE + Brave):** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı gizli bir kapta çalıştırılır (Google tarafında JSON API veya istemci API anahtarı yoktur). Brave Search API ise anahtarı sunucuda gizli tutan tek dosyalık Cloudflare Worker köprüsüyle çağrılır (`BRAVE_PROXY_URL`; boşsa yalnızca Google çalışır).
+- **Hibrit arama (Google CSE + Brave):** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı gizli bir kapta çalıştırılır (Google tarafında JSON API veya istemci API anahtarı yoktur). Brave Search API ise anahtarı sunucuda gizli tutan tek dosyalık Cloudflare Worker köprüsüyle çağrılır (`BRAVE_PROXY_URL`; depoda canlı Worker adresi `https://sinyal-brave.arasmelih35.workers.dev` yazılıdır, boşsa yalnızca Google çalışır).
 - **Otomatik genişleyen arama merdiveni:** Tam eşleşme yoksa ilgi alanı düşürülüp `#sinyal [sehir]`, o da yoksa şehir de düşürülüp `#sinyal` aranır; kullanıcıya "Tam eşleşme bulunamadı, şehrindeki diğer aktif sinyaller listeleniyor" veya "Bölgende henüz yeni sinyal yok, Türkiye genelindeki aktif sinyaller gösteriliyor" bilgi notu gösterilir. "Bu frekansta sinyal bulunamadı" uyarısı kaldırılmıştır.
 - **Sekiz platform:** Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram, YouTube veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
 - **81 il listesi:** Şehir önerileri Türkiye'nin 81 ilini eksiksiz içerir (İzmit takma adıyla birlikte 82 seçenek); aynı liste kod üreticisinin şehir alanında da açılır.
@@ -132,7 +132,7 @@ Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
 
 ### Brave Search API (Cloudflare Worker köprüsü)
 
-- `app.js` içindeki `CONFIG.BRAVE_PROXY_URL`, tek dosyalık Cloudflare Worker adresini tutar (ör. `https://sinyal-brave.<hesap>.workers.dev`). Boş bırakılırsa yalnızca Google CSE çalışır.
+- `app.js` içindeki `CONFIG.BRAVE_PROXY_URL`, tek dosyalık Cloudflare Worker adresini tutar; depoda canlıdaki köprü `https://sinyal-brave.arasmelih35.workers.dev` olarak ayarlıdır. Boş bırakılırsa yalnızca Google CSE çalışır.
 - Brave API anahtarı **hiçbir zaman** `app.js`, `index.html` veya depodaki başka bir dosyada tutulmaz; Worker'da `BRAVE_API_KEY` gizli ortam değişkeni olarak saklanır.
 - `app.js` Worker'a `q`, `count`, `country=tr`, `search_lang=tr`, `ui_lang=tr-TR`, `safesearch=moderate` ve `Son 30 gün` seçiliyse `freshness=pm` parametreleriyle CORS'lu bir GET isteği atar. Worker bu isteği Brave'in `https://api.search.brave.com/res/v1/web/search` uç noktasına iletir ve yalnızca `title`, `url`, `description`, `page_age`, `age` alanlarını döndürür.
 - Worker yalnızca `https://www.androforge.online` ve `https://androforge.online` kaynaklarına CORS izni verir (yerel geliştirme için `http://localhost:*` / `http://127.0.0.1:*` da kabul edilir).
@@ -150,6 +150,7 @@ Her arama üç basamaklı bir merdivenle yürür; tüm sorgular tırnaksız ve e
 
 - Basamak 2 yalnızca hem şehir hem ilgi alanı girildiyse çalışır. Yalnızca şehir girildiyse Basamak 1 zaten şehir sorgusudur; sıradaki basamak genel akıştır. Yalnızca ilgi alanı girildiyse Basamak 2 atlanır.
 - Her basamakta Google CSE ve Brave (yapılandırılmışsa) paralel çağrılır. Bir kaynak hata verirse veya zaman aşımına uğrarsa o arama için devre dışı kalır, diğer kaynakla merdiven devam eder.
+- Bir kaynak geçerli kart üretecek sonuç döndürdüğünde diğer kaynağa en fazla `HYBRID_GRACE_MS` (varsayılan `3000` ms) süre tanınır; Google CSE robot doğrulaması gibi bir nedenle yanıtsız kalırsa Brave kartları 12,5 saniyelik Google zaman aşımı beklenmeden görünür.
 - "Bu frekansta sinyal bulunamadı" uyarısı kaldırılmıştır. Tüm basamaklar tükenirse ve en az bir kaynak boş yanıt verdiyse nötr "Şu an listelenecek sinyal yok." paneli gösterilir; hiçbir kaynak yanıt vermediyse "Sonuçlar şu an alınamadı." paneli görünür.
 - Bir basamakta sonuç bulunursa daha ileri basamaklar çalıştırılmaz.
 
@@ -158,11 +159,12 @@ Her arama üç basamaklı bir merdivenle yürür; tüm sorgular tırnaksız ve e
 ```js
 const CONFIG = {
   GOOGLE_CSE_ID: "4538487a101944674",
-  BRAVE_PROXY_URL: "", // Cloudflare Worker adresi; boşsa yalnızca Google CSE
+  BRAVE_PROXY_URL: "https://sinyal-brave.arasmelih35.workers.dev", // Cloudflare Worker köprüsü; boşsa yalnızca Google CSE
   MAX_DAILY_PROFILE_VIEWS: 10,
   SEARCH_TIMEOUT_MS: 12000,
   BRAVE_TIMEOUT_MS: 8000,
-  BRAVE_RESULT_COUNT: 20
+  BRAVE_RESULT_COUNT: 20,
+  HYBRID_GRACE_MS: 3000
 };
 ```
 
@@ -336,7 +338,7 @@ Node.js kullanan bir ortamda alternatif olarak:
 npx serve .
 ```
 
-`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler, Google sonuçları gizli kabın DOM'una çizer ve Sinyal bunları sayfa içinde kart olarak listeler. `CONFIG.BRAVE_PROXY_URL` boşken yalnızca Google çalışır; Worker adresi girildiğinde Brave sonuçları da aynı havuza katılır. Kaynaklardan hiçbiri yanıt vermezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md), Brave köprüsü için [SETUP_BRAVE.md](SETUP_BRAVE.md) rehberine bak.
+`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler, Google sonuçları gizli kabın DOM'una çizer ve Sinyal bunları sayfa içinde kart olarak listeler. `CONFIG.BRAVE_PROXY_URL` canlı Worker adresine (`https://sinyal-brave.arasmelih35.workers.dev`) ayarlıdır; böylece Brave sonuçları da aynı havuza katılır. Alan boşaltılırsa yalnızca Google çalışır. Kaynaklardan hiçbiri yanıt vermezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md), Brave köprüsü için [SETUP_BRAVE.md](SETUP_BRAVE.md) rehberine bak.
 
 ## GitHub Pages ile yayınlama
 
@@ -374,7 +376,7 @@ Depoda ayrıca bir GitHub Actions iş akışı (`pages.yml`) yoktur; yayın yaln
 
 `index.html` içindeki `cse.js` betiği ve `.gcse-searchresults-only` widget'ı ile `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı aynı Programmable Search Engine kimliğini (`4538487a101944674`) kullanır; Google tarafında API anahtarı yoktur. Kimliği değiştirmek için hem `index.html` hem `app.js` içindeki `cx` değerini güncelle ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
 
-Brave katmanı için Cloudflare Worker'ı kurduktan sonra adresini `app.js` içindeki `CONFIG.BRAVE_PROXY_URL` alanına yazıp `main` dalına gönder. Brave API anahtarı yalnızca Worker'da `BRAVE_API_KEY` gizli değişkeni olarak durur. Rehber: [SETUP_BRAVE.md](SETUP_BRAVE.md).
+Brave katmanı için Cloudflare Worker adresi `app.js` içindeki `CONFIG.BRAVE_PROXY_URL` alanında (`https://sinyal-brave.arasmelih35.workers.dev`) durur; değiştirmek için bu alanı güncelleyip `main` dalına gönder. Brave API anahtarı yalnızca Worker'da `BRAVE_API_KEY` gizli değişkeni olarak durur. Rehber: [SETUP_BRAVE.md](SETUP_BRAVE.md).
 
 ### Yayın geçmişi
 
@@ -403,11 +405,12 @@ Tüm arama ayarları `app.js` içindeki `CONFIG` nesnesindedir:
 | Alan | Açıklama |
 |---|---|
 | `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). `index.html` içindeki `cse.js` ve `gcse-searchresults-only` widget'ı ile aynı olmalı. |
-| `BRAVE_PROXY_URL` | Cloudflare Worker köprüsünün tam adresi (ör. `https://sinyal-brave.<hesap>.workers.dev`). Boşsa Brave devre dışıdır; yalnızca Google CSE çalışır. |
+| `BRAVE_PROXY_URL` | Cloudflare Worker köprüsünün tam adresi. Canlıda: `https://sinyal-brave.arasmelih35.workers.dev`. Boşsa Brave devre dışıdır; yalnızca Google CSE çalışır. |
 | `MAX_DAILY_PROFILE_VIEWS` | Günlük farklı profil görüntüleme sınırı (varsayılan `10`). |
 | `SEARCH_TIMEOUT_MS` | Google CSE widget'ının `ready`/`rendered` yanıtını bekleme süresi (varsayılan `12000` ms; 4000–30000 arası). |
 | `BRAVE_TIMEOUT_MS` | Brave köprüsü isteğini bekleme süresi (varsayılan `8000` ms; 2000–30000 arası). |
 | `BRAVE_RESULT_COUNT` | Brave'den istenen en fazla sonuç sayısı (varsayılan `20`; 1–20 arası). |
+| `HYBRID_GRACE_MS` | Bir kaynak geçerli sonuç döndürdükten sonra diğer kaynağa tanınan ek bekleme (varsayılan `3000` ms; 1000–8000 arası). |
 
 ### Spam filtresi
 

@@ -34,17 +34,21 @@
    *
    * GOOGLE_CSE_ID  : Programmable Search Engine kimliği (cx). index.html içindeki
    *                  cse.js betiği ve gcse-searchresults-only widget'ı bu kimliği kullanır.
-   * BRAVE_PROXY_URL: Brave köprüsü Cloudflare Worker adresi
-   *                  (ör. https://sinyal-brave.<hesap>.workers.dev). Boş bırakılırsa
-   *                  yalnızca Google CSE çalışır. Kurulum: SETUP_BRAVE.md
+   * BRAVE_PROXY_URL: Brave köprüsü Cloudflare Worker adresi. Canlıdaki köprü:
+   *                  https://sinyal-brave.arasmelih35.workers.dev (kurulum: SETUP_BRAVE.md).
+   *                  Boş bırakılırsa yalnızca Google CSE çalışır.
+   * HYBRID_GRACE_MS : Bir kaynak geçerli sonuç döndürdüğünde diğerini en fazla bu kadar (ms)
+   *                  daha bekleriz; Google CSE robot doğrulaması gibi nedenlerle yanıtsız
+   *                  kalsa bile Brave kartları iki zaman aşımı beklenmeden görünür.
    */
   const CONFIG = {
     GOOGLE_CSE_ID: "4538487a101944674",
-    BRAVE_PROXY_URL: "",
+    BRAVE_PROXY_URL: "https://sinyal-brave.arasmelih35.workers.dev",
     MAX_DAILY_PROFILE_VIEWS: 10,
     SEARCH_TIMEOUT_MS: 12000,
     BRAVE_TIMEOUT_MS: 8000,
-    BRAVE_RESULT_COUNT: 20
+    BRAVE_RESULT_COUNT: 20,
+    HYBRID_GRACE_MS: 3000
   };
 
   const CSE_GNAME = "sinyal-results";
@@ -2077,6 +2081,7 @@
 
     const googleTimeout = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
     const braveTimeout = getConfigNumber("BRAVE_TIMEOUT_MS", 8000, 2000, 30000);
+    const graceMs = getConfigNumber("HYBRID_GRACE_MS", 3000, 1000, 8000);
 
     const googlePromise = run.googleUsable
       ? requestGoogleElement(buildElementQueryFor(run.criteria, step.scope), googleTimeout)
@@ -2085,21 +2090,32 @@
       ? requestBraveResults(run.criteria, step.scope, braveTimeout)
       : Promise.resolve({ ok: false, skipped: true, raw: [] });
 
-    Promise.all([googlePromise, bravePromise]).then(function (outcomes) {
-      if (run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+    /* İki kaynak da yanıt verene kadar bekleriz. Ancak bir kaynak geçerli kart üretecek sonuç
+       döndürdüyse diğerine en fazla HYBRID_GRACE_MS tanırız: Google CSE robot doğrulamasına
+       takılıp hiç yanıt vermezse Brave kartları 12,5 saniyelik zaman aşımı beklenmeden görünür. */
+    const outcomes = [null, null];
+    let settled = false;
+    let graceTimer = 0;
 
-      const googleOutcome = (outcomes && outcomes[0]) || { ok: false, raw: [] };
-      const braveOutcome = (outcomes && outcomes[1]) || { ok: false, raw: [] };
+    function complete(earlyIndex) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(graceTimer);
+      if (run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+      if (earlyIndex === 1) cancelPendingGoogleRequest();
+
+      const googleOutcome = outcomes[0] || (earlyIndex === 1 ? { ok: false, pending: true, raw: [] } : { ok: false, raw: [] });
+      const braveOutcome = outcomes[1] || (earlyIndex === 0 ? { ok: false, pending: true, raw: [] } : { ok: false, raw: [] });
 
       if (googleOutcome.ok) {
         run.anySourceResponded = true;
-      } else if (!googleOutcome.skipped) {
+      } else if (!googleOutcome.skipped && !googleOutcome.pending) {
         run.googleUsable = false;
         run.googleFailed = true;
       }
       if (braveOutcome.ok) {
         run.anySourceResponded = true;
-      } else if (!braveOutcome.skipped) {
+      } else if (!braveOutcome.skipped && !braveOutcome.pending) {
         run.braveUsable = false;
         run.braveFailed = true;
       }
@@ -2116,7 +2132,27 @@
 
       run.stepIndex += 1;
       runLadderStep(run);
-    });
+    }
+
+    function onSourceSettled(index, outcome) {
+      if (settled || run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+      outcomes[index] = outcome || { ok: false, raw: [] };
+      const other = outcomes[1 - index];
+      if (!other) {
+        const current = outcomes[index];
+        const usable = Boolean(current.ok) && Array.isArray(current.raw) && current.raw.length > 0 &&
+          processResults(current.raw, run.criteria).results.length > 0;
+        if (usable) {
+          window.clearTimeout(graceTimer);
+          graceTimer = window.setTimeout(function () { complete(index); }, graceMs);
+        }
+        return;
+      }
+      complete(-1);
+    }
+
+    googlePromise.then(function (outcome) { onSourceSettled(0, outcome); });
+    bravePromise.then(function (outcome) { onSourceSettled(1, outcome); });
   }
 
   function runSearch(criteria) {

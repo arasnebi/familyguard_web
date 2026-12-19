@@ -4,7 +4,7 @@ Sinyal 3.2 hibrit arama kullanır: mevcut **Google CSE Element widget'ı** korun
 
 ```
 Tarayıcı (www.androforge.online)
-   │  GET https://sinyal-brave.<hesap>.workers.dev/search?q=...&count=20&country=tr...
+   │  GET https://sinyal-brave.arasmelih35.workers.dev/search?q=...&count=20&country=tr...
    ▼
 Cloudflare Worker (cloudflare-worker.js)
    │  GET https://api.search.brave.com/res/v1/web/search
@@ -13,7 +13,7 @@ Cloudflare Worker (cloudflare-worker.js)
 Brave Search API → sadeleştirilmiş JSON → Sinyal kartları
 ```
 
-> **Bu depodaki durum:** Worker kodu [`cloudflare-worker.js`](cloudflare-worker.js) dosyasında hazırdır. Worker'ı **sen** deploy etmelisin; ardından adresini `app.js` içindeki `CONFIG.BRAVE_PROXY_URL` alanına yaz. Bu alan boşken Sinyal yalnızca Google CSE ile çalışır ve hiçbir hata vermez.
+> **Bu depodaki durum:** Worker [`cloudflare-worker.js`](cloudflare-worker.js) koduyla Cloudflare'e deploy edildi; canlıdaki köprü **`https://sinyal-brave.arasmelih35.workers.dev`**. `app.js` içindeki `CONFIG.BRAVE_PROXY_URL` bu adrese ayarlıdır. Alan boşaltılırsa Sinyal yalnızca Google CSE ile çalışır ve hiçbir hata vermez.
 
 ---
 
@@ -44,10 +44,10 @@ Brave Search API → sadeleştirilmiş JSON → Sinyal kartları
 ## 3. Worker'ı doğrula
 
 ```bash
-curl -s "https://sinyal-brave.<hesap>.workers.dev/health"
+curl -s "https://sinyal-brave.arasmelih35.workers.dev/health"
 # {"ok":true,"service":"sinyal-brave-proxy","version":"1.0.0","configured":true}
 
-curl -s "https://sinyal-brave.<hesap>.workers.dev/search?q=%23sinyal%20izmir%20kahve&count=5"
+curl -s "https://sinyal-brave.arasmelih35.workers.dev/search?q=%23sinyal%20izmir%20kahve&count=5"
 # {"type":"search","query":{"original":"#sinyal izmir kahve"},"web":{"results":[...]}}
 ```
 
@@ -60,11 +60,12 @@ curl -s "https://sinyal-brave.<hesap>.workers.dev/search?q=%23sinyal%20izmir%20k
 ```js
 const CONFIG = {
   GOOGLE_CSE_ID: "4538487a101944674",
-  BRAVE_PROXY_URL: "https://sinyal-brave.<hesap>.workers.dev",
+  BRAVE_PROXY_URL: "https://sinyal-brave.arasmelih35.workers.dev",
   MAX_DAILY_PROFILE_VIEWS: 10,
   SEARCH_TIMEOUT_MS: 12000,
   BRAVE_TIMEOUT_MS: 8000,
-  BRAVE_RESULT_COUNT: 20
+  BRAVE_RESULT_COUNT: 20,
+  HYBRID_GRACE_MS: 3000
 };
 ```
 
@@ -76,7 +77,7 @@ const CONFIG = {
 ## 5. Uçtan uca test
 
 1. <https://www.androforge.online/> adresini aç (veya `python -m http.server 8080` ile yerel kopyayı).
-2. Geliştirici araçları → **Network** sekmesinde `sinyal-brave...workers.dev/search?q=...` isteğini gör.
+2. Geliştirici araçları → **Network** sekmesinde `sinyal-brave.arasmelih35.workers.dev/search?q=...` isteğini gör.
 3. **Console**'da:
    ```js
    window.Sinyal.version                    // "3.2.0"
@@ -122,7 +123,7 @@ Worker Brave'e her zaman `text_decorations=false` gönderir ve yanıttan yalnız
 
 - **Anahtar istemcide yoktur.** `app.js` yalnızca Worker adresini bilir; `BRAVE_API_KEY` yalnızca Cloudflare'in gizli ortam değişkenidir. Tarayıcı kaynak kodu incelese bile anahtarı göremez.
 - **CORS izin listesi:** Varsayılan olarak yalnızca `https://www.androforge.online`, `https://androforge.online` ve yerel geliştirme adresleri (`http://localhost:*`, `http://127.0.0.1:*`) kabul edilir. `Origin` başlığı göndermeyen araçlar (curl gibi) engellenmez; bu yüzden Worker adresini gizli bilgi sayma, yalnızca kötüye kullanımı zorlaştıran bir önlem olarak gör.
-- **Kota:** Her kullanıcı araması Basamak 1'de 1 Brave isteği yapar. Sonuç yoksa Basamak 2 ve 3'te birer istek daha gidebilir; yani bir arama en fazla 3 Brave isteği harcar. Cloudflare Workers ve Brave planlarının güncel günlük kotalarını kendi panellerinden takip et.
+- **Kota:** Her kullanıcı araması Basamak 1'de 1 Brave istek yapar. Sonuç yoksa Basamak 2 ve 3'te birer istek daha gidebilir; yani bir arama en fazla 3 Brave isteği harcar. Brave sonucu geldiğinde Google CSE için en fazla `HYBRID_GRACE_MS` (varsayılan 3000 ms) beklenir; Google robot doğrulamasına takılsa bile kartlar yaklaşık 3–4 saniyede görünür. Cloudflare Workers ve Brave planlarının güncel günlük kotalarını kendi panellerinden takip et.
 - **Gizlilik:** Arama sorgusu Worker üzerinden Brave'e iletilir; Worker IP adresini veya kullanıcı kimliğini loglamaz. Brave'in kendi gizlilik koşulları geçerlidir.
 - **Anahtar rotasyonu:** Anahtar paylaşılırsa Brave panelinden iptal et, Cloudflare'de yeni `BRAVE_API_KEY` değerini kaydet; kodda değişiklik gerekmez.
 

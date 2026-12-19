@@ -70,11 +70,12 @@ Motoru oluşturduktan sonra **Overview** (veya **Setup**) sayfasındaki **Search
    ```js
    const CONFIG = {
      GOOGLE_CSE_ID: "YENI_CX",
-     BRAVE_PROXY_URL: "", // Cloudflare Worker adresi (SETUP_BRAVE.md); boşsa yalnızca Google
+     BRAVE_PROXY_URL: "https://sinyal-brave.arasmelih35.workers.dev", // Cloudflare Worker köprüsü (SETUP_BRAVE.md); boşsa yalnızca Google
      MAX_DAILY_PROFILE_VIEWS: 10,
      SEARCH_TIMEOUT_MS: 12000,
      BRAVE_TIMEOUT_MS: 8000,
-     BRAVE_RESULT_COUNT: 20
+     BRAVE_RESULT_COUNT: 20,
+     HYBRID_GRACE_MS: 3000
    };
    ```
 
