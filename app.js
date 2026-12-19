@@ -20,27 +20,41 @@
   });
 
   /**
-   * SİNYAL 3.1 — ARAMA AYARLARI
-   * Kurulum adımları: SETUP_CSE.md
+   * SİNYAL 3.2 — HİBRİT ARAMA AYARLARI
+   * Kurulum adımları: SETUP_CSE.md (Google CSE) ve SETUP_BRAVE.md (Brave Worker)
    *
-   * Arama, Google Programmable Search Engine'in resmi HTML Element
-   * (gcse-searchresults-only) widget'ı ile yapılır; API anahtarı gerekmez.
-   * Widget gizli bir kapta çalışır ve Google'ın kendi arayüzü CSS ile görünmez
-   * yapılır. Sonuçlar, widget'ın çizdiği DOM düğümlerinden (a.gs-title,
-   * .gs-snippet, data-ctorig) okunur ve Sinyal'in "Yakalanan Sinyaller"
-   * kartlarına dönüştürülür.
+   * Arama iki kaynaktan paralel yürütülür ve tek havuzda birleştirilir:
+   *  1. Google Programmable Search Engine'in resmi HTML Element
+   *     (gcse-searchresults-only) widget'ı gizli bir kapta çalışır; sonuçlar
+   *     widget'ın çizdiği DOM düğümlerinden (a.gs-title, .gs-snippet, data-ctorig) okunur.
+   *  2. Brave Search API, Cloudflare Worker köprüsü üzerinden çağrılır; API anahtarı
+   *     istemciye hiçbir zaman girmez, Worker'da gizli ortam değişkeni olarak durur.
+   * Sonuçlar "Yakalanan Sinyaller" kartlarına tek havuzda (tekilleştirilmiş) basılır;
+   * hiçbir dış arama motoruna yönlendirme yapılmaz.
    *
-   * GOOGLE_CSE_ID : Programmable Search Engine kimliği (cx). index.html içindeki
-   *                 cse.js betiği ve gcse-searchresults-only widget'ı bu kimliği kullanır.
+   * GOOGLE_CSE_ID  : Programmable Search Engine kimliği (cx). index.html içindeki
+   *                  cse.js betiği ve gcse-searchresults-only widget'ı bu kimliği kullanır.
+   * BRAVE_PROXY_URL: Brave köprüsü Cloudflare Worker adresi
+   *                  (ör. https://sinyal-brave.<hesap>.workers.dev). Boş bırakılırsa
+   *                  yalnızca Google CSE çalışır. Kurulum: SETUP_BRAVE.md
    */
   const CONFIG = {
     GOOGLE_CSE_ID: "4538487a101944674",
+    BRAVE_PROXY_URL: "",
     MAX_DAILY_PROFILE_VIEWS: 10,
-    SEARCH_TIMEOUT_MS: 12000
+    SEARCH_TIMEOUT_MS: 12000,
+    BRAVE_TIMEOUT_MS: 8000,
+    BRAVE_RESULT_COUNT: 20
   };
 
   const CSE_GNAME = "sinyal-results";
   const ELEMENT_RENDER_GRACE_MS = 1500;
+
+  /* Otomatik genişleyen arama merdiveninin kullanıcıya gösterilen bilgi notları. */
+  const LADDER_NOTICES = Object.freeze({
+    city: "Tam eşleşme bulunamadı, şehrindeki diğer aktif sinyaller listeleniyor",
+    global: "Bölgende henüz yeni sinyal yok, Türkiye genelindeki aktif sinyaller gösteriliyor"
+  });
 
   const PLATFORM_BADGES = Object.freeze({
     instagram: "Instagram",
@@ -147,16 +161,34 @@
     return [criteria.city, criteria.interest, criteria.platform, criteria.time].join("|");
   }
 
-  function buildSearchQuery(criteria) {
-    const terms = ['"#sinyal"'];
-    if (criteria.city) terms.push('"' + criteria.city + '"');
-    if (criteria.interest) terms.push('"' + criteria.interest + '"');
-
-    if (criteria.platform === "all") {
-      return ALL_PLATFORM_QUERY + " " + terms.join(" ");
+  /**
+   * Arama merdiveni basamağına göre tırnaksız (esnek kelime eşleşmeli) sorgu üretir.
+   *  full   : #sinyal + şehir + ilgi alanı
+   *  city   : #sinyal + şehir (ilgi alanı düşürülür)
+   *  global : #sinyal (şehir ve ilgi alanı düşürülür)
+   */
+  function buildSearchTerms(criteria, scope) {
+    const terms = ["#sinyal"];
+    if (scope === "full") {
+      if (criteria.city) terms.push(criteria.city);
+      if (criteria.interest) terms.push(criteria.interest);
+    } else if (scope === "city") {
+      if (criteria.city) terms.push(criteria.city);
     }
+    return terms.join(" ");
+  }
 
-    return "site:" + PLATFORMS[criteria.platform].domain + " " + terms.join(" ");
+  function buildPlatformPrefix(criteria) {
+    if (criteria.platform === "all") return ALL_PLATFORM_QUERY + " ";
+    return "site:" + PLATFORMS[criteria.platform].domain + " ";
+  }
+
+  function buildSearchQueryFor(criteria, scope) {
+    return buildPlatformPrefix(criteria) + buildSearchTerms(criteria, scope || "full");
+  }
+
+  function buildSearchQuery(criteria) {
+    return buildSearchQueryFor(criteria, "full");
   }
 
   function buildSearchUrl(criteria) {
@@ -670,6 +702,7 @@
     elements.results = document.getElementById("results");
     elements.resultsContext = document.getElementById("results-context");
     elements.resultsMode = document.getElementById("results-mode");
+    elements.resultsNotice = document.getElementById("results-notice");
     elements.quotaBar = document.getElementById("quota-bar");
     elements.quotaText = document.getElementById("quota-text");
     elements.quotaMeter = document.getElementById("quota-meter");
@@ -756,7 +789,8 @@
 
   const searchState = { id: 0, criteria: null, view: "idle" };
   let pendingElement = null;
-  let elementTimer = 0;
+  let activeRun = null;
+  let googleRequestSeq = 0;
   let memoryProfileViews = null;
 
   function getConfigNumber(name, fallback, min, max) {
@@ -774,6 +808,27 @@
     return isValidCseId(cseId) ? cseId : "";
   }
 
+  /** Brave köprüsü (Cloudflare Worker) adresi geçerli bir http(s) URL ise döndürür. */
+  function getBraveProxyUrl() {
+    const raw = String(CONFIG.BRAVE_PROXY_URL || "").trim();
+    if (!raw) return "";
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+      return parsed.href;
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function getConfiguredMode() {
+    const googleOn = Boolean(getCseId());
+    const braveOn = Boolean(getBraveProxyUrl());
+    if (googleOn && braveOn) return "hybrid";
+    if (braveOn) return "brave";
+    return "element";
+  }
+
   function formatDateForQuery(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -781,10 +836,87 @@
     return year + "-" + month + "-" + day;
   }
 
-  function buildElementQuery(criteria) {
-    const base = buildSearchQuery(criteria);
+  function buildElementQueryFor(criteria, scope) {
+    const base = buildSearchQueryFor(criteria, scope);
     if (criteria.time !== "recent") return base;
     return base + " after:" + formatDateForQuery(new Date(Date.now() - 30 * 86400000));
+  }
+
+  function buildElementQuery(criteria, scope) {
+    return buildElementQueryFor(criteria, scope || "full");
+  }
+
+  /** Brave Search API sorgusu: aynı tırnaksız terimler ve platform site: önekleri. */
+  function buildBraveQuery(criteria, scope) {
+    return buildSearchQueryFor(criteria, scope || "full");
+  }
+
+  /** Brave isteğinin Worker köprüsüne giden tam URL'si; köprü yoksa boş döner. */
+  function buildBraveRequestUrl(criteria, scope) {
+    const proxyUrl = getBraveProxyUrl();
+    if (!proxyUrl) return "";
+    const url = new URL(proxyUrl);
+    url.searchParams.set("q", buildBraveQuery(criteria, scope));
+    url.searchParams.set("count", String(getConfigNumber("BRAVE_RESULT_COUNT", 20, 1, 20)));
+    url.searchParams.set("country", "tr");
+    url.searchParams.set("search_lang", "tr");
+    url.searchParams.set("ui_lang", "tr-TR");
+    url.searchParams.set("safesearch", "moderate");
+    if (criteria.time === "recent") url.searchParams.set("freshness", "pm");
+    return url.href;
+  }
+
+  /** Brave köprüsüne CORS'lu GET isteği atar; hata/zaman aşımında { ok:false } döner. */
+  function requestBraveResults(criteria, scope, timeoutMs) {
+    const requestUrl = buildBraveRequestUrl(criteria, scope);
+    if (!requestUrl) return Promise.resolve({ ok: false, skipped: true, raw: [] });
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timer = 0;
+    if (controller) {
+      timer = window.setTimeout(function () { controller.abort(); }, timeoutMs);
+    }
+    return window.fetch(requestUrl, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "follow",
+      signal: controller ? controller.signal : undefined,
+      headers: { "Accept": "application/json" }
+    }).then(function (response) {
+      if (!response.ok) {
+        const error = new Error("brave_http_" + response.status);
+        error.status = response.status;
+        throw error;
+      }
+      return response.json();
+    }).then(function (payload) {
+      return { ok: true, raw: parseBravePayload(payload) };
+    }).catch(function (error) {
+      return { ok: false, error: String((error && (error.message || error.name)) || "brave_error"), raw: [] };
+    }).then(function (outcome) {
+      if (timer) window.clearTimeout(timer);
+      return outcome;
+    });
+  }
+
+  /** Worker'ın Brave'den döndürdüğü JSON yükünü ortak ham sonuç listesine çevirir. */
+  function parseBravePayload(payload) {
+    const list = payload && payload.web && Array.isArray(payload.web.results) ? payload.web.results : [];
+    const raw = [];
+    list.forEach(function (item) {
+      if (!item || typeof item !== "object") return;
+      const url = String(item.url || "").trim();
+      if (!url) return;
+      raw.push({
+        title: item.title || "",
+        url: url,
+        snippet: item.description || "",
+        timestamp: parseTimestampValue(item.page_age || item.age || ""),
+        source: "brave"
+      });
+    });
+    return raw;
   }
 
   function escapeRegExp(value) {
@@ -1111,6 +1243,7 @@
         title: title,
         snippet: snippet,
         timestamp: Number.isFinite(raw.timestamp) ? raw.timestamp : 0,
+        source: typeof raw.source === "string" ? raw.source : "",
         index: index
       };
       const existing = byProfile.get(profile.profileKey);
@@ -1123,6 +1256,31 @@
     });
 
     return { results: shuffle(Array.from(byProfile.values())), stats: stats };
+  }
+
+  /**
+   * Google CSE ve Brave ham sonuçlarını tek havuza katar. Birebir aynı hedef URL'ler
+   * (www./son eğik çizgi farkı gözetilmeden) burada elenir; profillere göre tekilleştirme
+   * processResults içinde profileKey üzerinden ayrıca yapılır.
+   */
+  function mergeRawResults(googleRaw, braveRaw) {
+    const merged = [];
+    const seenUrls = new Set();
+    function pushAll(items, source) {
+      (Array.isArray(items) ? items : []).forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        const url = String(item.url || "").trim();
+        let key = url.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+        if (key) {
+          if (seenUrls.has(key)) return;
+          seenUrls.add(key);
+        }
+        merged.push(Object.assign({}, item, { source: item.source || source }));
+      });
+    }
+    pushAll(googleRaw, "google");
+    pushAll(braveRaw, "brave");
+    return merged;
   }
 
   /* Günlük profil görüntüleme kotası (cihazda saklanır; caydırıcı istemci sınırıdır). */
@@ -1271,7 +1429,7 @@
 
   /* Sonuç alanı: yükleme, kartlar, boş durum ve arama hatası arayüzü. */
 
-  const MODE_LABELS = Object.freeze({ element: "Google CSE" });
+  const MODE_LABELS = Object.freeze({ element: "Google CSE", brave: "Brave Search", hybrid: "Hibrit arama" });
 
   function normalizeForCompare(value) {
     return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -1330,9 +1488,17 @@
   function showResultsShell(criteria) {
     elements.results.hidden = false;
     elements.resultsContext.textContent = buildResultsContext(criteria);
-    setModePill("element");
+    setModePill(getConfiguredMode());
     elements.quotaBar.hidden = false;
     updateQuotaUI();
+  }
+
+  /** Arama merdiveni bilgi notunu gösterir; boş metin notu gizler. */
+  function setResultsNotice(message) {
+    if (!elements.resultsNotice) return;
+    const text = String(message || "").trim();
+    elements.resultsNotice.textContent = text;
+    elements.resultsNotice.hidden = !text;
   }
 
   function revealResultsIfNeeded() {
@@ -1445,48 +1611,34 @@
     return parts.join(" · ");
   }
 
-  function renderEmptyState(stats, criteria) {
+  /**
+   * Merdivenin tüm basamakları (tam → şehir → genel) tükendiğinde gösterilen nötr panel.
+   * Eski "frekans bulunamadı" uyarısı kaldırıldı; dış arama motoru bağlantısı yoktur.
+   */
+  function renderNoSignalsState(detail) {
     const panel = createEl("div", "results-message results-message--empty");
     const iconWrap = createEl("span", "results-message__icon results-message__icon--blue");
     iconWrap.appendChild(createIcon("radar"));
-
-    let detail = "Eşleşen herkese açık bir #sinyal profili yok. Farklı bir ilgi alanı dene veya zaman filtresini Tümü yap.";
-    if (stats.total > 0) {
-      const reasons = [];
-      if (stats.spam) reasons.push(stats.spam + " spam");
-      if (stats.duplicates) reasons.push(stats.duplicates + " tekrar");
-      if (stats.offPlatform) reasons.push(stats.offPlatform + " ilgisiz platform");
-      if (stats.invalid) reasons.push(stats.invalid + " geçersiz bağlantı");
-      if (reasons.length) {
-        detail = "Gelen sonuçların tamamı süzgeçten geçemedi (" + reasons.join(", ") + "). Farklı bir ilgi alanı veya platform dene.";
-      }
-    }
-
-    const actions = createEl("div", "results-message__actions");
-    const openLink = createEl("a", "results-action results-action--secondary");
-    openLink.href = buildSearchUrl(criteria);
-    openLink.target = "_blank";
-    openLink.rel = "noopener noreferrer";
-    openLink.append(document.createTextNode("Aynı aramayı Google'da aç"), createIcon("external"));
-    actions.appendChild(openLink);
-
-    panel.append(iconWrap, createEl("h3", null, "Bu frekansta sinyal bulunamadı."), createEl("p", null, detail), actions);
+    panel.append(
+      iconWrap,
+      createEl("h3", null, "Şu an listelenecek sinyal yok."),
+      createEl("p", null, detail || "Türkiye genelindeki #sinyal taraması boş döndü. Birkaç dakika sonra tekrar dene.")
+    );
     elements.resultsGrid.replaceChildren(panel);
   }
 
-  function renderSuccessExtra(criteria) {
+  function renderSuccessExtra(mode) {
+    const sourceText = mode === "hybrid"
+      ? "Google Programmable Search ve Brave Search kaynaklarından birleştirilir"
+      : mode === "brave"
+        ? "Brave Search'ten gelir"
+        : "Google Programmable Search'ten gelir";
     const footnote = createEl("div", "results-footnote");
-    footnote.appendChild(createEl("p", null, "Sonuçlar Google Programmable Search'ten gelir; profili kaynak platformda doğrula. Sıra her aramada karıştırılır."));
-    const more = createEl("a", null, "Daha fazlası için Google'da aç");
-    more.href = buildSearchUrl(criteria);
-    more.target = "_blank";
-    more.rel = "noopener noreferrer";
-    footnote.appendChild(more);
+    footnote.appendChild(createEl("p", null, "Sonuçlar " + sourceText + "; profili kaynak platformda doğrula. Sıra her aramada karıştırılır."));
     elements.resultsExtra.replaceChildren(footnote);
   }
 
   function renderSearchError() {
-    window.clearTimeout(elementTimer);
     pendingElement = null;
     const panel = createEl("div", "results-message results-message--empty");
     const iconWrap = createEl("span", "results-message__icon results-message__icon--blue");
@@ -1494,7 +1646,7 @@
     panel.append(
       iconWrap,
       createEl("h3", null, "Sonuçlar şu an alınamadı."),
-      createEl("p", null, "Google araması yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse bağlantını veya reklam engelleyicini kontrol et.")
+      createEl("p", null, "Arama kaynakları yanıt vermedi. Birkaç saniye sonra tekrar dene; sorun sürerse bağlantını veya reklam engelleyicini kontrol et.")
     );
     elements.resultsGrid.replaceChildren(panel);
     elements.resultsExtra.replaceChildren();
@@ -1643,7 +1795,7 @@
     if (!host) return false;
     if (host.querySelector(".gs-no-results-result")) return true;
     const text = normalizeForCompare(host.textContent || "");
-    return text.indexOf("bu frekans için sinyal bulunamadı") !== -1 || text.indexOf("bu frekansta sinyal bulunamadı") !== -1;
+    return text.indexOf("sonuç bulunamadı") !== -1 || text.indexOf("sonuç yok") !== -1;
   }
 
   /** Callback'in son çare olarak verdiği sonuç yükünü ham listeye çevirir. */
@@ -1680,9 +1832,8 @@
    */
   function handleElementReady(query, results) {
     const pending = pendingElement;
-    if (!pending || pending.id !== searchState.id) return false;
+    if (!pending || pending.settled || searchState.view !== "loading") return false;
     if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return false;
-    if (searchState.view !== "loading") return false;
 
     pending.ready = true;
     pending.callbackResults = Array.isArray(results) ? results.slice() : [];
@@ -1692,20 +1843,19 @@
        orada da sonuç yoksa callback yükünü son çare olarak kullan. */
     window.clearTimeout(pending.domTimer);
     pending.domTimer = window.setTimeout(function () {
-      if (!pendingElement || pendingElement.id !== pending.id) return;
-      if (pending.rendered) return;
-      if (pending.id !== searchState.id || searchState.view !== "loading") return;
+      if (pending.settled || pendingElement !== pending || pending.rendered) return;
+      if (searchState.view !== "loading") return;
 
       const raw = enrichDomResults(readRenderedResults(null), pending.callbackResults);
       if (raw.length) {
-        finishWithRawResults(raw, pending.criteria, pending.id, "element");
+        pending.settle({ ok: true, raw: raw });
         return;
       }
       if (pending.expected === 0 || hasRenderedNoResults()) {
-        finishWithRawResults([], pending.criteria, pending.id, "element");
+        pending.settle({ ok: true, raw: [] });
         return;
       }
-      finishWithRawResults(readCallbackResults(pending.callbackResults), pending.criteria, pending.id, "element");
+      pending.settle({ ok: true, raw: readCallbackResults(pending.callbackResults) });
     }, ELEMENT_RENDER_GRACE_MS);
 
     return false;
@@ -1717,19 +1867,18 @@
    */
   function handleElementRendered(query, resultNodes) {
     const pending = pendingElement;
-    if (!pending || pending.id !== searchState.id) return;
+    if (!pending || pending.settled || searchState.view !== "loading") return;
     if (normalizeForCompare(query) !== normalizeForCompare(pending.query)) return;
-    if (searchState.view !== "loading") return;
     if (!pending.ready) return;
 
     pending.rendered = true;
-    clearPendingDomTimer();
+    window.clearTimeout(pending.domTimer);
 
     /* Bu aramaya ait düğüm listesi boş olabilir (sonuç yok); bu yüzden yalnızca
        rendered'in verdiği düğümler okunur, kapta kalmış eski sonuçlara bakılmaz. */
     const nodes = Array.isArray(resultNodes) ? resultNodes : null;
     const raw = enrichDomResults(readRenderedResults(nodes), pending.callbackResults);
-    finishWithRawResults(raw, pending.criteria, pending.id, "element");
+    pending.settle({ ok: true, raw: raw });
   }
 
   /** index.html içindeki gcse-searchresults-only widget'ının hazır Element nesnesini döndürür. */
@@ -1765,98 +1914,209 @@
     });
   }
 
-  function clearPendingDomTimer() {
-    if (pendingElement && pendingElement.domTimer) {
-      window.clearTimeout(pendingElement.domTimer);
-      pendingElement.domTimer = 0;
-    }
+  /**
+   * Google CSE Element katmanı: tek bir sorguyu yürütür ve sonucu Promise olarak döndürür.
+   * ready/rendered callback'leri (index.html __gcse köprüsü) pendingElement üzerinden bu
+   * Promise'i besler. Çözüm: { ok:true, raw:[...] } ya da { ok:false, error, raw:[] }.
+   */
+  function requestGoogleElement(query, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!getCseId()) {
+        resolve({ ok: false, error: "disabled", raw: [] });
+        return;
+      }
+      if (!elements.cseShell) {
+        resolve({ ok: false, error: "unavailable", raw: [] });
+        return;
+      }
+      elements.cseShell.hidden = false;
+
+      const request = {
+        seq: (googleRequestSeq += 1),
+        query: query,
+        ready: false,
+        rendered: false,
+        callbackResults: [],
+        expected: 0,
+        domTimer: 0,
+        timeoutTimer: 0,
+        settled: false
+      };
+
+      function settle(result) {
+        if (request.settled) return;
+        request.settled = true;
+        window.clearTimeout(request.domTimer);
+        window.clearTimeout(request.timeoutTimer);
+        if (pendingElement === request) pendingElement = null;
+        resolve(result || { ok: false, error: "unknown", raw: [] });
+      }
+
+      request.settle = settle;
+      request.cancel = function () { settle({ ok: false, error: "cancelled", raw: [] }); };
+      pendingElement = request;
+
+      request.timeoutTimer = window.setTimeout(function () {
+        settle({ ok: false, error: "timeout", raw: [] });
+      }, timeoutMs + 500);
+
+      waitForElement(timeoutMs).then(function (element) {
+        if (request.settled || pendingElement !== request) return;
+        try {
+          element.execute(query);
+        } catch (error) {
+          settle({ ok: false, error: "execute", raw: [] });
+        }
+      }).catch(function () {
+        settle({ ok: false, error: "unavailable", raw: [] });
+      });
+    });
+  }
+
+  function cancelPendingGoogleRequest() {
+    if (pendingElement && typeof pendingElement.cancel === "function") pendingElement.cancel();
+    pendingElement = null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * HİBRİT ARAMA MERDİVENİ
+   * Basamak 1 (full)   : #sinyal + şehir + ilgi alanı (tırnaksız)
+   * Basamak 2 (city)   : #sinyal + şehir
+   * Basamak 3 (global) : #sinyal
+   * Her basamakta Google CSE ve Brave paralel çağrılır, sonuçlar tek havuzda birleştirilir.
+   * ------------------------------------------------------------------ */
+
+  function getLadderSteps(criteria) {
+    const steps = [{ scope: "full" }];
+    if (criteria.city && criteria.interest) steps.push({ scope: "city" });
+    steps.push({ scope: "global" });
+    return steps;
+  }
+
+  /** Nihai kartların hangi kaynaklardan geldiğine göre mod etiketi. */
+  function detectResultMode(results) {
+    let google = false;
+    let brave = false;
+    (results || []).forEach(function (result) {
+      if (!result) return;
+      if (result.source === "brave") brave = true;
+      else if (result.source === "google") google = true;
+    });
+    if (google && brave) return "hybrid";
+    if (brave) return "brave";
+    return "element";
   }
 
   function finishSearchError(searchId) {
     if (searchId !== null && searchId !== searchState.id) return;
     if (searchState.view !== "loading") return;
-    clearPendingDomTimer();
-    pendingElement = null;
-    window.clearTimeout(elementTimer);
+    if (activeRun) activeRun.cancelled = true;
+    activeRun = null;
+    cancelPendingGoogleRequest();
     searchState.view = "error";
     elements.results.setAttribute("aria-busy", "false");
+    setResultsNotice("");
     renderSearchError();
+    elements.resultsExtra.replaceChildren();
     elements.resultsStatus.textContent = "Sonuçlar alınamadı.";
-    elements.searchFeedback.textContent = "Google araması yanıt vermedi; birkaç saniye sonra tekrar dene.";
+    elements.searchFeedback.textContent = "Arama kaynakları yanıt vermedi; birkaç saniye sonra tekrar dene.";
     updateQuotaUI();
   }
 
-  function startElementSearch(criteria, searchId) {
-    if (!getCseId()) {
-      finishSearchError(searchId);
-      return;
-    }
-
-    elements.cseShell.hidden = false;
-    const elementQuery = buildElementQuery(criteria);
-    pendingElement = {
-      id: searchId,
-      query: elementQuery,
-      criteria: criteria,
-      ready: false,
-      rendered: false,
-      callbackResults: [],
-      expected: 0,
-      domTimer: 0
-    };
-    window.clearTimeout(elementTimer);
-    const timeoutMs = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
-    elementTimer = window.setTimeout(function () {
-      if (searchId !== searchState.id || searchState.view !== "loading") return;
-      if (pendingElement && pendingElement.id === searchId) {
-        pendingElement = null;
-        finishSearchError(searchId);
-      }
-    }, timeoutMs + 500);
-
-    waitForElement(timeoutMs).then(function (element) {
-      if (searchId !== searchState.id || searchState.view !== "loading") return;
-      if (!pendingElement || pendingElement.id !== searchId) return;
-      try {
-        element.execute(elementQuery);
-      } catch (error) {
-        window.clearTimeout(elementTimer);
-        pendingElement = null;
-        finishSearchError(searchId);
-      }
-    }).catch(function () {
-      if (searchId !== searchState.id || searchState.view !== "loading") return;
-      window.clearTimeout(elementTimer);
-      pendingElement = null;
-      finishSearchError(searchId);
-    });
-  }
-
-  function finishWithRawResults(raw, criteria, searchId, mode) {
-    if (searchId !== searchState.id || searchState.view !== "loading") return;
-    clearPendingDomTimer();
-    window.clearTimeout(elementTimer);
+  /** Merdivenin sonuç bulunan basamağını kartlara basar; basamak 2/3 ise bilgi notunu gösterir. */
+  function finishWithProcessedResults(processed, run, scope) {
+    if (!run || run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
     pendingElement = null;
-
-    const processed = processResults(raw, criteria);
-    searchState.view = processed.results.length ? "cards" : "empty";
+    activeRun = null;
+    searchState.view = "cards";
     elements.results.setAttribute("aria-busy", "false");
+
+    const mode = detectResultMode(processed.results);
     setModePill(mode);
+    setResultsNotice(scope === "city" ? LADDER_NOTICES.city : scope === "global" ? LADDER_NOTICES.global : "");
     elements.resultsExtra.replaceChildren();
-
-    if (!processed.results.length) {
-      renderEmptyState(processed.stats, criteria);
-      elements.resultsStatus.textContent = "Eşleşen sinyal bulunamadı.";
-      elements.searchFeedback.textContent = "Bu frekans için eşleşme bulunamadı.";
-      updateQuotaUI();
-      return;
-    }
-
-    renderCards(processed.results, criteria);
+    renderCards(processed.results, run.criteria);
     elements.resultsStatus.textContent = renderStatsText(processed.results.length, processed.stats);
     elements.searchFeedback.textContent = processed.results.length + " sinyal yakalandı. Kartlardan profilini doğrula.";
-    renderSuccessExtra(criteria);
+    renderSuccessExtra(mode);
     updateQuotaUI();
+  }
+
+  /** Tüm basamaklar tükendiğinde: kaynak yanıt verdiyse nötr boş panel, hiçbiri yanıt vermediyse hata. */
+  function finishLadderExhausted(run) {
+    if (!run || run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+    pendingElement = null;
+    activeRun = null;
+
+    if (!run.anySourceResponded) {
+      finishSearchError(run.id);
+      return;
+    }
+
+    searchState.view = "empty";
+    elements.results.setAttribute("aria-busy", "false");
+    setResultsNotice("");
+    setModePill(getConfiguredMode());
+    elements.resultsExtra.replaceChildren();
+    renderNoSignalsState(run.googleFailed || run.braveFailed
+      ? "Arama kaynaklarından biri yanıt vermedi; görünen sonuç yok. Birkaç saniye sonra tekrar dene."
+      : "Türkiye genelindeki #sinyal taraması boş döndü. Birkaç dakika sonra tekrar dene.");
+    elements.resultsStatus.textContent = "Sinyal listesi boş.";
+    elements.searchFeedback.textContent = "Şu an listelenecek sinyal yok.";
+    updateQuotaUI();
+  }
+
+  function runLadderStep(run) {
+    if (!run || run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+
+    const step = run.steps[run.stepIndex];
+    if (!step || (!run.googleUsable && !run.braveUsable)) {
+      finishLadderExhausted(run);
+      return;
+    }
+
+    const googleTimeout = getConfigNumber("SEARCH_TIMEOUT_MS", 12000, 4000, 30000);
+    const braveTimeout = getConfigNumber("BRAVE_TIMEOUT_MS", 8000, 2000, 30000);
+
+    const googlePromise = run.googleUsable
+      ? requestGoogleElement(buildElementQueryFor(run.criteria, step.scope), googleTimeout)
+      : Promise.resolve({ ok: false, skipped: true, raw: [] });
+    const bravePromise = run.braveUsable
+      ? requestBraveResults(run.criteria, step.scope, braveTimeout)
+      : Promise.resolve({ ok: false, skipped: true, raw: [] });
+
+    Promise.all([googlePromise, bravePromise]).then(function (outcomes) {
+      if (run.cancelled || run.id !== searchState.id || searchState.view !== "loading") return;
+
+      const googleOutcome = (outcomes && outcomes[0]) || { ok: false, raw: [] };
+      const braveOutcome = (outcomes && outcomes[1]) || { ok: false, raw: [] };
+
+      if (googleOutcome.ok) {
+        run.anySourceResponded = true;
+      } else if (!googleOutcome.skipped) {
+        run.googleUsable = false;
+        run.googleFailed = true;
+      }
+      if (braveOutcome.ok) {
+        run.anySourceResponded = true;
+      } else if (!braveOutcome.skipped) {
+        run.braveUsable = false;
+        run.braveFailed = true;
+      }
+
+      const merged = mergeRawResults(googleOutcome.raw, braveOutcome.raw);
+      const processed = processResults(merged, run.criteria);
+      run.lastStats = processed.stats;
+      run.lastScope = step.scope;
+
+      if (processed.results.length) {
+        finishWithProcessedResults(processed, run, step.scope);
+        return;
+      }
+
+      run.stepIndex += 1;
+      runLadderStep(run);
+    });
   }
 
   function runSearch(criteria) {
@@ -1865,16 +2125,36 @@
     const searchId = searchState.id;
     searchState.criteria = criteria;
     searchState.view = "loading";
-    pendingElement = null;
-    window.clearTimeout(elementTimer);
+
+    if (activeRun) activeRun.cancelled = true;
+    cancelPendingGoogleRequest();
 
     showResultsShell(criteria);
+    setResultsNotice("");
     renderSkeleton();
     revealResultsIfNeeded();
     elements.results.setAttribute("aria-busy", "true");
     elements.resultsStatus.textContent = "";
     elements.searchFeedback.textContent = "Sinyaller taranıyor…";
-    startElementSearch(criteria, searchId);
+
+    const googleOn = Boolean(getCseId());
+    const braveOn = Boolean(getBraveProxyUrl());
+    const run = {
+      id: searchId,
+      criteria: criteria,
+      cancelled: false,
+      googleUsable: googleOn,
+      braveUsable: braveOn,
+      googleFailed: false,
+      braveFailed: false,
+      anySourceResponded: false,
+      steps: getLadderSteps(criteria),
+      stepIndex: 0,
+      lastStats: null,
+      lastScope: "full"
+    };
+    activeRun = run;
+    runLadderStep(run);
   }
 
   /* ------------------------------------------------------------------ *
@@ -2193,10 +2473,18 @@
   /** Tanılama ve test için salt okunur yardımcı köprü; CONFIG alanı bilinçli olarak canlıdır. */
   function exposePublicApi() {
     window.Sinyal = {
-      version: "3.1.1",
+      version: "3.2.0",
       CONFIG: CONFIG,
       compileQuery: buildSearchQuery,
+      buildScopedQuery: buildSearchQueryFor,
       buildElementQuery: buildElementQuery,
+      buildBraveQuery: buildBraveQuery,
+      buildBraveRequestUrl: buildBraveRequestUrl,
+      getBraveProxyUrl: getBraveProxyUrl,
+      getConfiguredMode: getConfiguredMode,
+      parseBravePayload: parseBravePayload,
+      mergeRawResults: mergeRawResults,
+      getLadderSteps: getLadderSteps,
       buildDorkUrl: buildSearchUrl,
       getCseElement: getCseElement,
       readRenderedResults: readRenderedResults,

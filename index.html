@@ -83,7 +83,7 @@
         "name": "Aramalarım ve verilerim nerede saklanır?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının localStorage alanında saklanır. Sinyal'in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search'e iletilir."
+          "text": "Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının localStorage alanında saklanır. Sinyal'in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search'e ve yapılandırılmışsa Brave Search'e (Cloudflare Worker köprüsü üzerinden) iletilir."
         }
       },
       {
@@ -91,7 +91,7 @@
         "name": "Sinyal ücretli mi?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir."
+          "text": "Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search ve Brave Search dizinlerinden birleştirilerek gelir ve Sinyal bunları kendi kartlarıyla gösterir."
         }
       },
       {
@@ -523,7 +523,7 @@
 
         <div class="query-line">
           <div class="query-copy">
-            <span class="query-label"><span aria-hidden="true"></span>DERLENEN GOOGLE KOMUTU</span>
+            <span class="query-label"><span aria-hidden="true"></span>DERLENEN ARAMA KOMUTU</span>
             <code id="query-preview">Komut için şehir veya ilgi alanı yaz…</code>
           </div>
           <button class="favorite-button" id="favorite-search" type="button" disabled aria-label="Bu arama komutunu favorilere kaydet">
@@ -576,6 +576,7 @@
         </div>
       </div>
 
+      <p class="results-notice" id="results-notice" role="status" aria-live="polite" hidden></p>
       <p class="results-status" id="results-status" role="status" aria-live="polite"></p>
       <div class="results-grid" id="results-grid"></div>
       <div class="results-extra" id="results-extra"></div>
@@ -736,7 +737,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="17" rx="3"></rect><path d="M10 17.5h4"></path><path d="M9.5 7.5h5M9.5 11h5"></path></svg>
           </span>
           <h3>Veriler bu cihazda kalır</h3>
-          <p>Son aramaların, favorilerin ve günlük profil sayacın tarayıcının kendi depolamasında tutulur. Sinyal’in sunucusu veya veritabanı yoktur; arama sorguları sonuçlar için Google Programmable Search’e iletilir.</p>
+          <p>Son aramaların, favorilerin ve günlük profil sayacın tarayıcının kendi depolamasında tutulur. Sinyal’in sunucusu veya veritabanı yoktur; arama sorguları sonuçlar için Google Programmable Search’e ve yapılandırılmışsa Brave Search’e iletilir.</p>
         </article>
       </div>
 
@@ -827,7 +828,7 @@
       <div class="section-head">
         <p class="eyebrow eyebrow--green"><span aria-hidden="true"></span>UYGULAMAYA BAK</p>
         <h2 id="onizleme-title">Sinyal araması nasıl görünüyor?</h2>
-        <p class="section-lead">Aşağıdaki görüntü gerçek arayüzden: Google sonuçları özel profil kartlarına dönüşür, spam elenir ve günlük kullanım sayacı görünür.</p>
+        <p class="section-lead">Aşağıdaki görüntü gerçek arayüzden: arama sonuçları özel profil kartlarına dönüşür, spam elenir ve günlük kullanım sayacı görünür.</p>
       </div>
 
       <figure class="preview-window glass">
@@ -984,7 +985,7 @@
         <li><strong>Yakalanan Sinyaller:</strong> platform, kullanıcı adı, biyografi özeti ve doğrulanmış profil bağlantısı.</li>
         <li><strong>Spam filtresi:</strong> bahis, reklam ve iletişim bilgisi içeren kartlar otomatik olarak elenir.</li>
         <li><strong>Günlük 10 profil sınırı:</strong> kayıtsız kullanımda bu cihazda günde en fazla 10 farklı profil açılabilir.</li>
-        <li><strong>Gizli Google widget'ı:</strong> arama butonuna basıldığında resmi <code>gcse-searchresults-only</code> widget'ı gizli alanda çalışır; Google'ın çizdiği sonuçlar DOM'dan okunup Sinyal kartlarına dönüştürülür.</li>
+        <li><strong>Hibrit arama:</strong> Google Programmable Search'ün gizli <code>gcse-searchresults-only</code> widget'ı ile Brave Search API paralel çalışır; sonuçlar tek havuzda tekilleştirilip Sinyal kartlarına dönüştürülür.</li>
       </ul>
     </section>
 
@@ -1008,7 +1009,7 @@
           <article>
             <span>02</span>
             <h3>Komutu çalıştır</h3>
-            <p>Şehir, ilgi alanı ve platformu seç. Sinyal, Google’ın açık dizini için komutu derler; sonuçlar sayfanın içinde özel profil kartları olarak listelenir.</p>
+            <p>Şehir, ilgi alanı ve platformu seç. Sinyal, Google ve Brave dizinleri için komutu derler; sonuçlar sayfanın içinde özel profil kartları olarak listelenir.</p>
           </article>
           <article>
             <span>03</span>
@@ -1031,7 +1032,7 @@
           <article class="rule-card">
             <span class="rule-card__number">03</span>
             <h3>Güncellik</h3>
-            <p>Son 30 gün filtresi, dış Google bağlantısına <code>&amp;tbs=qdr:m</code>, gizli Element widget sorgusuna <code>after:YYYY-AA-GG</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
+            <p>Son 30 gün filtresi, gizli Element widget sorgusuna <code>after:YYYY-AA-GG</code>, Brave sorgusuna <code>freshness=pm</code> ekler; pasif profillerin öne çıkmasını engeller.</p>
           </article>
         </div>
 
@@ -1060,11 +1061,11 @@
         </details>
         <details class="faq-item glass">
           <summary>Aramalarım ve verilerim nerede saklanır?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının <code>localStorage</code> alanında saklanır. Sinyal’in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search’e iletilir.</p></div>
+          <div class="faq-answer"><p>Son aramaların, favorilerin ve günlük profil sayacın yalnızca bu cihazda, tarayıcının <code>localStorage</code> alanında saklanır. Sinyal’in kendi sunucusu veya veritabanı yoktur; arama sorguları sonuçları getirmek için Google Programmable Search’e ve yapılandırılmışsa Brave Search’e (Cloudflare Worker köprüsü üzerinden) iletilir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Sinyal ücretli mi?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search dizininden gelir ve Sinyal bunları kendi kartlarıyla gösterir.</p></div>
+          <div class="faq-answer"><p>Hayır. Sinyal tamamen ücretsiz, statik bir açık protokol sayfasıdır. Arama sonuçları Google Programmable Search ve Brave Search dizinlerinden birleştirilerek gelir ve Sinyal bunları kendi kartlarıyla gösterir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Sinyalimden nasıl çıkarım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
@@ -1072,7 +1073,7 @@
         </details>
         <details class="faq-item glass">
           <summary>Neden bazen sonuçlar gelmiyor?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
-          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir, isteği yavaşlatabilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Google'ın gizli widget'ı 12 saniye içinde sonuç çizemezse “Sonuçlar şu an alınamadı.” mesajı görünür; birkaç saniye sonra tekrar denemek veya farklı bir ilgi alanı yazmak genelde yeterlidir.</p></div>
+          <div class="faq-answer"><p>Google bazen kısa süreli robot doğrulaması isteyebilir veya dizin yeni eklenen etiketleri hemen göstermeyebilir. Sinyal bunu aşmak için aramayı otomatik genişletir: tam eşleşme yoksa önce şehrindeki, o da yoksa Türkiye genelindeki aktif sinyaller gösterilir. İki kaynak da yanıt vermezse “Sonuçlar şu an alınamadı.” mesajı görünür; birkaç saniye sonra tekrar denemek genelde yeterlidir.</p></div>
         </details>
         <details class="faq-item glass">
           <summary>Yorum ve önerilerimi nasıl paylaşırım?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
@@ -1165,7 +1166,7 @@
         <a href="#topluluk">Topluluk</a>
       </nav>
     </div>
-    <p class="footer-note">Arama sonuçları Google Programmable Search dizinine bağlıdır; Sinyal içeriği denetlemez. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
+    <p class="footer-note">Arama sonuçları Google Programmable Search ve Brave Search dizinlerine bağlıdır; Sinyal içeriği denetlemez. Sinyal; Instagram, X, Reddit, Threads, TikTok, Facebook, Telegram veya YouTube’un resmi bir ürünü değildir.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>

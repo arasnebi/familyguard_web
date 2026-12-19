@@ -8,7 +8,7 @@ Sinyal; Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram ve You
 
 1. Şehir, ilgi alanı, platform ve zaman filtresinden gelişmiş bir arama komutu derler.
 2. Kullanıcının biyografisine ekleyeceği standart `#sinyal` kodunu tarayıcı içinde üretir.
-3. Eşleşen herkese açık profilleri Google Programmable Search üzerinden sitenin içinde özel profil kartları olarak listeler.
+3. Eşleşen herkese açık profilleri Google Programmable Search ve Brave Search kaynaklarından birleştirerek sitenin içinde özel profil kartları olarak listeler.
 
 Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun kendi kanalları üzerinden yürür. Sinyal hiçbir kullanıcı hesabı, mesaj veya profil verisi barındırmaz.
 
@@ -32,9 +32,10 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 
 ## Özellikler
 
-- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Arama için ücretsiz bir Google Programmable Search Engine kimliği (`cx`) yeterlidir; API anahtarı gerekmez.
-- **Site içi sonuçlar:** Arama butonu sayfaya gömülü `gcse-searchresults-only` widget'ını tetikler; Google sonuçları gizli kabın DOM'una çizer, Sinyal bu düğümleri (`a.gs-title`, `data-ctorig`, `.gs-snippet`) okuyup dış sekmeye yönlendirmeden **"Yakalanan Sinyaller"** başlığı altında cam efektli profil kartları olarak listeler.
-- **Gizli CSE Element widget'ı (DOM okuma):** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı gizli bir kapta çalıştırılır; JSON API veya API anahtarı yoktur. Google'ın kendi arayüzü CSS ile görünmez yapılır, kartlar `rendered` callback'inin verdiği sonuç düğümlerinden okunur.
+- **Sıfır maliyet:** Backend, veritabanı, build adımı veya ücretli servis gerektirmez. Google araması için ücretsiz bir Programmable Search Engine kimliği (`cx`) yeterlidir; Brave katmanı isteğe bağlıdır ve ücretsiz Cloudflare Worker köprüsüyle çalışır.
+- **Site içi sonuçlar:** Arama butonu, gizli Google CSE Element widget'ını ve (yapılandırılmışsa) Brave Worker köprüsünü paralel çalıştırır; iki kaynağın sonuçları tek havuzda URL/profil tekilleştirmesiyle birleştirilip **"Yakalanan Sinyaller"** başlığı altında koyu temalı profil kartları olarak listelenir. Dış arama motoruna yönlendirme yapılmaz.
+- **Hibrit arama (Google CSE + Brave):** Google Programmable Search Engine'in `gcse-searchresults-only` HTML Element widget'ı gizli bir kapta çalıştırılır (Google tarafında JSON API veya istemci API anahtarı yoktur). Brave Search API ise anahtarı sunucuda gizli tutan tek dosyalık Cloudflare Worker köprüsüyle çağrılır (`BRAVE_PROXY_URL`; boşsa yalnızca Google çalışır).
+- **Otomatik genişleyen arama merdiveni:** Tam eşleşme yoksa ilgi alanı düşürülüp `#sinyal [sehir]`, o da yoksa şehir de düşürülüp `#sinyal` aranır; kullanıcıya "Tam eşleşme bulunamadı, şehrindeki diğer aktif sinyaller listeleniyor" veya "Bölgende henüz yeni sinyal yok, Türkiye genelindeki aktif sinyaller gösteriliyor" bilgi notu gösterilir. "Bu frekansta sinyal bulunamadı" uyarısı kaldırılmıştır.
 - **Sekiz platform:** Instagram, X/Twitter, Reddit, Threads, TikTok, Facebook, Telegram, YouTube veya tamamında arama. Kartlarda platform rozeti ve ikonu bulunur.
 - **81 il listesi:** Şehir önerileri Türkiye'nin 81 ilini eksiksiz içerir (İzmit takma adıyla birlikte 82 seçenek); aynı liste kod üreticisinin şehir alanında da açılır.
 - **Geniş etiket listesi:** İlgi alanı önerilerinde 40'tan fazla etiket vardır; `aşk arıyorum`, `sevgili arıyorum`, `arkadaş arıyorum` gibi 30 arayış ifadesi ile `kahve`, `konser`, `kitap` gibi ilgi alanları bir arada sunulur.
@@ -43,7 +44,7 @@ Arama sonrasında iletişim, kullanıcının seçtiği sosyal medya platformunun
 - **Spam ve tekrar filtresi:** Başlık/özet içinde spam ifadeleri bulunan sonuçlar gizlenir; aynı kullanıcıya ait birden fazla sonuçtan yalnızca en güncel olanı gösterilir.
 - **Günlük profil sınırı:** Kayıtsız kullanımda aynı tarayıcıdan günde en fazla 10 farklı profil açılabilir; sayaç 10/10'a ulaştığında uyarı kutusu görünür (varsayılan olarak gizlidir).
 - **Sonuç karıştırma:** Eşleşen sonuçların sırası her aramada hafifçe karıştırılır; aynı profillerin sürekli en üstte çıkması engellenir.
-- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Element widget sorgusuna `after:YYYY-MM-DD`, dış Google bağlantısına `&tbs=qdr:m` ekler.
+- **Aktif sinyal filtresi:** İsteğe bağlı `Son 30 gün` filtresi Element widget sorgusuna `after:YYYY-MM-DD`, Brave isteğine `freshness=pm` ekler.
 - **Türkçe normalizasyon:** `İzmir → izmir`, `Eskişehir → eskisehir`, `koşu → kosu` gibi ASCII uyumlu protokol etiketleri üretir.
 - **Canlı etiket üretici:** Şehir ve ilgi alanı yazıldıkça `#sinyal` kodunu günceller; kopyalanan metnin sonuna marka adresi (`| androforge.online`) eklenir.
 - **Niyet rozetleri:** `Sohbet & Kahve`, `Etkinlik & Konser`, `Spor & Yürüyüş` rozetleri koda eklenebilir.
@@ -112,73 +113,88 @@ Uygulamanın normalizasyon davranışı:
 
 ## Arama modu ve kurulum
 
-Sinyal 3.1 tek bir arama yolu kullanır: Google Programmable Search Engine'in resmi HTML Element widget'ı (gizli kap + DOM okuma).
+Sinyal 3.2 **hibrit** arama kullanır: mevcut Google Programmable Search Engine HTML Element widget'ı korunur, yanına Brave Search API eklenir. İki kaynak her basamakta paralel çalışır; sonuçlar tek havuzda birleştirilip URL ve profil düzeyinde tekilleştirilir.
+
+### Google CSE (birincil, mevcut altyapı)
 
 - `index.html` içinde `<script async src="https://cse.google.com/cse.js?cx=4538487a101944674"></script>` bulunur.
 - Sonuç alanında `<div class="gcse-searchresults-only" id="sinyal-cse-results" data-gname="sinyal-results" data-overlayResults="false">` yer alır; kap `.cse-shell` ile görünmez (1×1 px, kırpık) tutulur.
 - Arama butonuna basıldığında `google.search.cse.element.getElement("sinyal-results").execute(sorgu)` çağrılır.
 - Google'ın Element betiği widget div'ini çalışırken aynı `id` ile yeni bir düğümle değiştirir ve `class`/`data-*` özniteliklerini siler; bu yüzden `app.js` gizli kabı her seferinde canlı DOM'dan `document.getElementById("sinyal-cse-results")` ile çözer (`getCseResultsHost`).
 - `searchCallbacks.web.ready` callback'i sonuçların hazır olduğunu bildirir ve `false` döndürür; böylece Google varsayılan sonuç listesini gizli kabın DOM'una çizer.
-- Hemen ardından gelen `searchCallbacks.web.rendered` callback'i, Google'ın çizdiği sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href` ve `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bu DOM verisini **"Yakalanan Sinyaller"** kartlarına dönüştürür. Kapta önceki aramadan kalan düğümlere bakılmaz; `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer ve callback yükü son çare olarak kullanılır.
+- Hemen ardından gelen `searchCallbacks.web.rendered` callback'i, Google'ın çizdiği sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href` ve `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bu DOM verisini ham sonuç listesine aktarır. Kapta önceki aramadan kalan düğümlere bakılmaz; `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer ve callback yükü son çare olarak kullanılır.
 - Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir; `.gsc-modal-background-image` ve `.gsc-results-wrapper-overlay` için sayfa genelinde de gizleme kuralı vardır.
-- API anahtarı, JSON API veya ücretli servis gerekmez.
+- Google tarafında API anahtarı, JSON API veya ücretli servis gerekmez.
 
 > **Not:** Yeni Programmable Search Engine'lerde "Search the entire web" seçeneği yoktur; en fazla 50 alan adı eklenebilir. Motorun **Sites to search** listesinde `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `threads.net`, `threads.com`, `tiktok.com`, `facebook.com`, `t.me` ve `youtube.com` bulunmalıdır.
 
 Adım adım kurulum için: **[SETUP_CSE.md](SETUP_CSE.md)**
+
+### Brave Search API (Cloudflare Worker köprüsü)
+
+- `app.js` içindeki `CONFIG.BRAVE_PROXY_URL`, tek dosyalık Cloudflare Worker adresini tutar (ör. `https://sinyal-brave.<hesap>.workers.dev`). Boş bırakılırsa yalnızca Google CSE çalışır.
+- Brave API anahtarı **hiçbir zaman** `app.js`, `index.html` veya depodaki başka bir dosyada tutulmaz; Worker'da `BRAVE_API_KEY` gizli ortam değişkeni olarak saklanır.
+- `app.js` Worker'a `q`, `count`, `country=tr`, `search_lang=tr`, `ui_lang=tr-TR`, `safesearch=moderate` ve `Son 30 gün` seçiliyse `freshness=pm` parametreleriyle CORS'lu bir GET isteği atar. Worker bu isteği Brave'in `https://api.search.brave.com/res/v1/web/search` uç noktasına iletir ve yalnızca `title`, `url`, `description`, `page_age`, `age` alanlarını döndürür.
+- Worker yalnızca `https://www.androforge.online` ve `https://androforge.online` kaynaklarına CORS izni verir (yerel geliştirme için `http://localhost:*` / `http://127.0.0.1:*` da kabul edilir).
+- Worker kaynak kodu: [`cloudflare-worker.js`](cloudflare-worker.js). Adım adım kurulum: **[SETUP_BRAVE.md](SETUP_BRAVE.md)**.
+
+### Arama merdiveni (otomatik genişleme)
+
+Her arama üç basamaklı bir merdivenle yürür; tüm sorgular tırnaksız ve esnek kelime eşleşmelidir:
+
+| Basamak | Sorgu | Ne zaman? | Bilgi notu |
+|---|---|---|---|
+| 1 — Tam arama | `#sinyal [sehir] [ilgi_alani]` | Her aramada | — |
+| 2 — Şehir genişletme | `#sinyal [sehir]` | Basamak 1'de 0 geçerli sonuç | "Tam eşleşme bulunamadı, şehrindeki diğer aktif sinyaller listeleniyor" |
+| 3 — Genel akış | `#sinyal` | Basamak 1–2'de 0 geçerli sonuç | "Bölgende henüz yeni sinyal yok, Türkiye genelindeki aktif sinyaller gösteriliyor" |
+
+- Basamak 2 yalnızca hem şehir hem ilgi alanı girildiyse çalışır. Yalnızca şehir girildiyse Basamak 1 zaten şehir sorgusudur; sıradaki basamak genel akıştır. Yalnızca ilgi alanı girildiyse Basamak 2 atlanır.
+- Her basamakta Google CSE ve Brave (yapılandırılmışsa) paralel çağrılır. Bir kaynak hata verirse veya zaman aşımına uğrarsa o arama için devre dışı kalır, diğer kaynakla merdiven devam eder.
+- "Bu frekansta sinyal bulunamadı" uyarısı kaldırılmıştır. Tüm basamaklar tükenirse ve en az bir kaynak boş yanıt verdiyse nötr "Şu an listelenecek sinyal yok." paneli gösterilir; hiçbir kaynak yanıt vermediyse "Sonuçlar şu an alınamadı." paneli görünür.
+- Bir basamakta sonuç bulunursa daha ileri basamaklar çalıştırılmaz.
 
 Özet:
 
 ```js
 const CONFIG = {
   GOOGLE_CSE_ID: "4538487a101944674",
+  BRAVE_PROXY_URL: "", // Cloudflare Worker adresi; boşsa yalnızca Google CSE
   MAX_DAILY_PROFILE_VIEWS: 10,
-  SEARCH_TIMEOUT_MS: 12000
+  SEARCH_TIMEOUT_MS: 12000,
+  BRAVE_TIMEOUT_MS: 8000,
+  BRAVE_RESULT_COUNT: 20
 };
 ```
 
 ## Arama motoru nasıl çalışır?
 
-### Tek platform
+### Sorgu örnekleri (tırnaksız)
 
-Instagram, `izmir` ve `kahve` için derlenen komut:
-
-```text
-site:instagram.com "#sinyal" "izmir" "kahve"
-```
-
-Dış bağlantı için oluşturulan Google adresi:
+Tek platform (Instagram, `izmir`, `kahve`):
 
 ```text
-https://www.google.com/search?q=site%3Ainstagram.com%20%22%23sinyal%22%20%22izmir%22%20%22kahve%22&hl=tr
+site:instagram.com #sinyal izmir kahve
 ```
 
-### Tüm platformlar
-
-`Tüm platformlar` seçildiğinde arama, desteklenen alan adlarıyla sınırlandırılır:
+Tüm platformlar:
 
 ```text
-(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com) "#sinyal" "izmir" "kahve"
+(site:instagram.com OR site:x.com OR site:reddit.com OR site:threads.net OR site:tiktok.com OR site:facebook.com OR site:t.me OR site:youtube.com) #sinyal izmir kahve
 ```
 
-### Son 30 gün filtresi
+Şehir genişletme basamağı: `… #sinyal izmir` · Genel akış basamağı: `… #sinyal`
 
-`Son 30 gün (Aktif Sinyaller)` seçildiğinde:
-
-- Element widget sorgusuna `after:YYYY-MM-DD` eklenir.
-- Dış Google bağlantısına `&tbs=qdr:m` eklenir.
-
-Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğunu veya etiketi hâlâ biyografisinde tuttuğunu garanti etmez; yalnızca Google'ın sonuçlarını son bir aya göre filtreler.
+Brave isteği aynı sorguyu Worker'a `q` parametresi olarak taşır; `Son 30 gün (Aktif Sinyaller)` seçildiğinde Google sorgusuna `after:YYYY-MM-DD`, Brave isteğine `freshness=pm` eklenir. Bu parametre dizinin tarih filtresidir; bir hesabın gerçekten aktif olduğunu veya etiketi hâlâ biyografisinde tuttuğunu garanti etmez.
 
 ### Sonuç işleme hattı
 
-1. **Yükleme:** Sonuç alanı açılır, Google CSE etiketi ve kota çubuğu güncellenir, iskelet kartlar gösterilir; `gcse-searchresults-only` widget'ı `execute()` ile tetiklenir. Google sonuçları gizli kabın DOM'una çizer; `rendered` callback'i bu düğümleri okunacak ham listeye aktarır.
-2. **Profil ayrıştırma:** Her sonucun bağlantısından platform ve kullanıcı adı çıkarılır; yalnızca desteklenen platformlardaki geçerli profil adresleri kabul edilir.
-3. **Spam filtresi:** Başlık ve özet metninde spam kökleri/ifadeleri bulunan sonuçlar gizlenir.
-4. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
-5. **Karıştırma:** Kalan kartlar her aramada rastgele sıraya sokulur.
-6. **Kart çizimi:** Platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
-7. **Hata durumu:** Google widget'ı 12 saniye içinde yanıt vermezse (`ready`/`rendered` gelmezse) sonuç alanında "Sonuçlar şu an alınamadı." mesajı gösterilir. Google robot doğrulaması döndürdüyse yanıt gizli widget kabında kalır; kullanıcıya gösterilmez.
+1. **Yükleme:** Sonuç alanı açılır, mod etiketi (`Google CSE`, `Brave Search` veya `Hibrit arama`) ve kota çubuğu güncellenir, iskelet kartlar gösterilir; Google CSE `execute()` ile tetiklenirken Brave isteği aynı anda Worker'a gider.
+2. **Birleştirme:** Google'dan okunan ham sonuçlar ile Brave'den gelen ham sonuçlar tek havuza katılır; birebir aynı URL'ler elenir (`mergeRawResults`).
+3. **Profil ayrıştırma:** Her sonucun bağlantısından platform ve kullanıcı adı çıkarılır; yalnızca desteklenen platformlardaki geçerli profil adresleri kabul edilir.
+4. **Spam filtresi:** Başlık ve özet metninde spam kökleri/ifadeleri bulunan sonuçlar gizlenir.
+5. **Tekrar filtresi:** Aynı platform + kullanıcı adına ait sonuçlardan, zaman damgası en yeni olanı bırakılır (zaman damgası yoksa ilk sıradaki korunur).
+6. **Karıştırma ve kart çizimi:** Kalan kartlar her aramada rastgele sıraya sokulur; platform rozeti, `@kullanıcıadı`, başlık, özet (vurgulu), tür etiketi ve **Profili Aç / Mesaj At** bağlantısı oluşturulur. Metinler `textContent` ile basılır; HTML çalıştırılmaz.
+7. **Basamak kararı:** Geçerli sonuç 0 ise merdiven sıradaki basamağa geçer ve bilgi notu gösterilir. Tüm basamaklar tükendiğinde nötr boş panel veya (hiçbir kaynak yanıt vermediyse) "Sonuçlar şu an alınamadı." paneli gösterilir. Dış arama motoruna yönlendiren bağlantı yoktur.
 
 ### Çalıştırma davranışı
 
@@ -186,7 +202,8 @@ Bu parametre Google'ın tarih filtresidir. Bir hesabın gerçekten aktif olduğu
 - Hızlı komut baloncukları formu doldurur, aramayı kullanıcı başlatır.
 - `Sinyalleri Yakala` düğmesi veya son arama/favori çipi aramayı sayfanın içinde çalıştırır; dış sekmeye otomatik yönlendirme yapmaz.
 - `Profili Aç / Mesaj At` bağlantısı ilgili profili yeni sekmede açar ve günlük görüntüleme sayacına yazılır.
-- Boş durumdaki **Aynı aramayı Google'da aç** bağlantısı yalnızca kullanıcı tıkladığında yeni sekme açar.
+- Sonuç alanında dış arama motoruna yönlendiren bağlantı bulunmaz; tüm kartlar sitenin içinde listelenir.
+- Basamak 2 veya 3'te sonuç bulunursa sonuçların üstünde küçük bir bilgi notu görünür.
 
 ### Günlük profil görüntüleme sınırı
 
@@ -242,7 +259,7 @@ Sinyal'in sunucusu olmadığı için arama geçmişi, favoriler ve günlük prof
 - Favoriler, ilgili çipin `×` düğmesiyle tek tek kaldırılabilir.
 - Tarayıcı site verilerini temizlemek tüm yerel kayıtları (arama geçmişi, favoriler ve günlük sayaç) siler.
 - `localStorage` engellenirse uygulama çalışmaya devam eder; arama/favori kayıtları kalıcı olmaz, günlük sınır ise oturum boyunca bellekte uygulanır.
-- Google araması başlatıldığında Google'ın kendi gizlilik koşulları ve çerez davranışı geçerli olur. Sinyal bu isteğe analitik veya takip kodu eklemez.
+- Google araması başlatıldığında Google'ın kendi gizlilik koşulları ve çerez davranışı geçerli olur. Brave katmanı açıksa arama sorgusu Cloudflare Worker köprüsüne iletilir; Brave API anahtarı istemcide bulunmaz. Sinyal bu isteklere analitik veya takip kodu eklemez.
 - Topluluk defteri açıldığında tarayıcı yalnızca `api.github.com` adresine anonim bir GET isteği yapar; bu istek GitHub'ın kendi gizlilik koşullarına tabidir.
 
 ## Kayıtsız ve anonim kullanım
@@ -274,11 +291,13 @@ Depo kökü (`arasnebi/familyguard_web`) şu dosyalardan oluşur:
 familyguard_web/
 ├── index.html                  # Arayüz, tanıtım bölümleri, sonuç alanı, topluluk formu, SEO/OG etiketleri
 ├── style.css                   # Mobil öncelikli, koyu glassmorphism tasarım, kart ve bölüm stilleri
-├── app.js                      # CONFIG, arama modları, kart üretimi, filtreler, kota, topluluk defteri
+├── app.js                      # CONFIG, hibrit arama merdiveni, kart üretimi, filtreler, kota, topluluk defteri
+├── cloudflare-worker.js        # Brave Search API köprüsü (tek dosyalık Cloudflare Worker; anahtar gizli değişkende)
 ├── assets/
 │   ├── hero-signal.svg         # Hero radar illüstrasyonu (index.html içine inline SVG olarak gömülü)
 │   └── app-preview.svg         # Sonuç ekranı önizleme illüstrasyonu (inline SVG; bağımsız kopya)
 ├── SETUP_CSE.md                # Google CSE kimliğini 3 dakikada oluşturma rehberi
+├── SETUP_BRAVE.md              # Brave Worker köprüsünü kurma ve BRAVE_PROXY_URL'i girme rehberi
 ├── og-cover.png                # Sosyal medya paylaşım görseli (1200 × 630)
 ├── favicon.svg                 # Site ikonu
 ├── 404.html                    # Özel 404 sayfası (GitHub Pages otomatik kullanır)
@@ -317,7 +336,7 @@ Node.js kullanan bir ortamda alternatif olarak:
 npx serve .
 ```
 
-`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler, Google sonuçları gizli kabın DOM'una çizer ve Sinyal bunları sayfa içinde kart olarak listeler. Google'a ulaşılamazsa veya sonuç 12 saniye içinde gelmezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md) rehberine bak.
+`index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı Sinyal'in Programmable Search Engine kimliğiyle (`4538487a101944674`) dolu gelir; arama butonu widget'ı tetikler, Google sonuçları gizli kabın DOM'una çizer ve Sinyal bunları sayfa içinde kart olarak listeler. `CONFIG.BRAVE_PROXY_URL` boşken yalnızca Google çalışır; Worker adresi girildiğinde Brave sonuçları da aynı havuza katılır. Kaynaklardan hiçbiri yanıt vermezse "Sonuçlar şu an alınamadı." mesajı gösterilir. Kimliği değiştirmek için [SETUP_CSE.md](SETUP_CSE.md), Brave köprüsü için [SETUP_BRAVE.md](SETUP_BRAVE.md) rehberine bak.
 
 ## GitHub Pages ile yayınlama
 
@@ -353,7 +372,9 @@ Depoda ayrıca bir GitHub Actions iş akışı (`pages.yml`) yoktur; yayın yaln
 
 ### Canlı kartlar ve CSE kimliği
 
-`index.html` içindeki `cse.js` betiği ve `.gcse-searchresults-only` widget'ı ile `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı aynı Programmable Search Engine kimliğini (`4538487a101944674`) kullanır; API anahtarı yoktur. Kimliği değiştirmek için hem `index.html` hem `app.js` içindeki `cx` değerini güncelle ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+`index.html` içindeki `cse.js` betiği ve `.gcse-searchresults-only` widget'ı ile `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı aynı Programmable Search Engine kimliğini (`4538487a101944674`) kullanır; Google tarafında API anahtarı yoktur. Kimliği değiştirmek için hem `index.html` hem `app.js` içindeki `cx` değerini güncelle ve `main` dalına gönder. Rehber: [SETUP_CSE.md](SETUP_CSE.md).
+
+Brave katmanı için Cloudflare Worker'ı kurduktan sonra adresini `app.js` içindeki `CONFIG.BRAVE_PROXY_URL` alanına yazıp `main` dalına gönder. Brave API anahtarı yalnızca Worker'da `BRAVE_API_KEY` gizli değişkeni olarak durur. Rehber: [SETUP_BRAVE.md](SETUP_BRAVE.md).
 
 ### Yayın geçmişi
 
@@ -382,8 +403,11 @@ Tüm arama ayarları `app.js` içindeki `CONFIG` nesnesindedir:
 | Alan | Açıklama |
 |---|---|
 | `GOOGLE_CSE_ID` | Programmable Search Engine kimliği (`cx`). `index.html` içindeki `cse.js` ve `gcse-searchresults-only` widget'ı ile aynı olmalı. |
+| `BRAVE_PROXY_URL` | Cloudflare Worker köprüsünün tam adresi (ör. `https://sinyal-brave.<hesap>.workers.dev`). Boşsa Brave devre dışıdır; yalnızca Google CSE çalışır. |
 | `MAX_DAILY_PROFILE_VIEWS` | Günlük farklı profil görüntüleme sınırı (varsayılan `10`). |
-| `SEARCH_TIMEOUT_MS` | Widget'ın `ready`/`rendered` yanıtını bekleme süresi (varsayılan `12000` ms; 4000–30000 arası). |
+| `SEARCH_TIMEOUT_MS` | Google CSE widget'ının `ready`/`rendered` yanıtını bekleme süresi (varsayılan `12000` ms; 4000–30000 arası). |
+| `BRAVE_TIMEOUT_MS` | Brave köprüsü isteğini bekleme süresi (varsayılan `8000` ms; 2000–30000 arası). |
+| `BRAVE_RESULT_COUNT` | Brave'den istenen en fazla sonuç sayısı (varsayılan `20`; 1–20 arası). |
 
 ### Spam filtresi
 
@@ -425,8 +449,10 @@ Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları
 
 ## Sınırlılıklar
 
-- Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine bağlıdır.
-- Google her profili veya biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
+- Sinyal bağımsız bir arama indeksi oluşturmaz; Google'ın Programmable Search dizinine ve yapılandırılmışsa Brave Search dizinine bağlıdır.
+- Google veya Brave her profili/biyografiyi dizine almayabilir. Sonuç bulunmaması, ilgili şehirde kimse olmadığı anlamına gelmez.
+- Brave katmanı `BRAVE_PROXY_URL` doğru Cloudflare Worker adresine işaret etmiyorsa, Worker silinmişse veya Brave kotası/anahtarı geçersizse devre dışı kalır; arama Google CSE ile sürer.
+- Brave sonuçları sorgu terimlerini esnek/eşanlamlı eşleştirebilir; bir kartın sahibinin biyografisinde gerçekten `#sinyal` etiketi olup olmadığı her zaman kaynak profilde doğrulanmalıdır.
 - Yeni Programmable Search Engine'ler yalnızca eklenen alan adlarında (en fazla 50) arayabilir; "Search the entire web" yeni motorlarda kullanılamaz.
 - Arama, `cse.google.com` üzerinden yüklenen ücretsiz HTML Element widget'ına bağlıdır; reklam/izleme engelleyicileri veya Google'ın robot doğrulaması aramayı geçici olarak engelleyebilir.
 - Widget yalnızca veri kaynağıdır: Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı CSS ile gizlenir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir.
@@ -436,7 +462,7 @@ Defter yalnızca başlığı `[Yorum]` veya `[Öneri]` ile başlayan issue'ları
 - Günlük 10 profil sınırı istemci tarafındadır ve tarayıcı verileri temizlenerek aşılabilir; sunucu taraflı bir güvenlik kontrolü değildir.
 - `Son 30 gün` filtresi hesap aktifliğini kanıtlamaz.
 - Sinyal kimlik, yaş veya niyet doğrulaması yapmaz. Çevrim içi tanışmalarda kaynak profili ve kişisel güvenlik kontrolü kullanıcıya aittir.
-- Sosyal medya platformlarının sayfalarını Google'a kapatması veya Google'ın operatör davranışını değiştirmesi arama kalitesini etkileyebilir.
+- Sosyal medya platformlarının sayfalarını arama motorlarına kapatması, Google'ın operatör davranışını değiştirmesi veya Brave'in farklı sıralama/eşleşme davranışı arama kalitesini etkileyebilir.
 - Topluluk defterine yeni yorum göndermek GitHub hesabı gerektirir; GitHub oturumu olmayan ziyaretçiler giriş sayfasına yönlendirilir ve yalnızca "Metni Kopyala" seçeneğini kullanabilir. Defter listesi kimlik doğrulamasız GitHub API'sine bağlıdır; IP başına saatlik istek sınırı aşılırsa kayıtlar önbellekten gösterilir veya "Yenile" ile tekrar denenir.
 
 ---

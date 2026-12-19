@@ -1564,6 +1564,18 @@ main {
   color: var(--color-green-soft);
 }
 
+.mode-pill--brave {
+  border-color: rgba(251, 146, 60, 0.36);
+  background: rgba(251, 146, 60, 0.1);
+  color: #fdba74;
+}
+
+.mode-pill--hybrid {
+  border-color: rgba(56, 189, 248, 0.34);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.13), rgba(16, 185, 129, 0.13));
+  color: var(--color-blue-soft);
+}
+
 .mode-pill--fallback {
   border-color: rgba(251, 191, 36, 0.32);
   background: rgba(251, 191, 36, 0.09);
@@ -1685,6 +1697,43 @@ main {
 
 .results-status:empty {
   display: none;
+}
+
+/* Arama merdiveni bilgi notu (şehir genişletme / Türkiye geneli) */
+.results-notice {
+  margin: 13px 0 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.08);
+  color: #cfe9ff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.results-notice::before {
+  content: "i";
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--color-blue-soft);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.results-notice[hidden] {
+  display: none !important;
 }
 
 /* Kart ızgarası: mobilde tek sütun, masaüstünde iki sütun */

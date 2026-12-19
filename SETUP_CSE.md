@@ -1,6 +1,6 @@
-# Sinyal 3.1 — Google CSE Kurulum Rehberi
+# Sinyal 3.2 — Google CSE Kurulum Rehberi
 
-Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Element** widget'ını (`gcse-searchresults-only`) kullanır. API anahtarı, JSON API veya ücretli servis gerekmez.
+Sinyal, hibrit aramanın bir ayağı olarak Google Programmable Search Engine'in ücretsiz **HTML Element** widget'ını (`gcse-searchresults-only`) kullanır. Google tarafında API anahtarı, JSON API veya ücretli servis gerekmez. İkinci kaynak Brave Search API'dir; kurulumu için bkz. [SETUP_BRAVE.md](SETUP_BRAVE.md).
 
 > **Bu depodaki durum:** `index.html` içindeki `cse.js` betiği ve `gcse-searchresults-only` widget'ı `cx=4538487a101944674` ile, `app.js` içindeki `CONFIG.GOOGLE_CSE_ID` alanı da aynı değerle doludur. Bu rehber yalnızca motoru değiştirmek veya sıfırdan kimlik oluşturmak istersen gerekir.
 
@@ -24,8 +24,8 @@ Sinyal, arama için Google Programmable Search Engine'in ücretsiz **HTML Elemen
    ```js
    google.search.cse.element.getElement("sinyal-results").execute(sorgu);
    ```
-5. Widget'ın `ready` callback'i sonuçların hazır olduğunu bildirir ve `false` döndürür. Böylece Google, varsayılan sonuç listesini gizli kabın DOM'una çizer. Hemen ardından gelen `rendered` callback'i bu sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href`, `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bunları **"Yakalanan Sinyaller"** kartlarına dönüştürür. Widget kabı CSS ile görünmez tutulur (`.cse-shell`, 1×1 px kırpık kap): Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı sayfada hiç görünmez. `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer; önce gizli DOM taranır, orada da sonuç yoksa callback yükü son çare olarak kullanılır. Google'ın Element betiği widget div'ini aynı `id` ile yeni bir düğümle değiştirebildiğinden `app.js` kabı her seferinde canlı DOM'dan çözer (`getCseResultsHost`).
-6. Sonuç 12 saniye içinde gelmezse sonuç alanında "Sonuçlar şu an alınamadı." mesajı görünür. Google robot doğrulaması döndürdüyse bu yanıt gizli widget kabında kalır; kullanıcıya Google'ın doğrulama metni gösterilmez.
+5. Widget'ın `ready` callback'i sonuçların hazır olduğunu bildirir ve `false` döndürür. Böylece Google, varsayılan sonuç listesini gizli kabın DOM'una çizer. Hemen ardından gelen `rendered` callback'i bu sonuç düğümlerini (`div.gsc-webResult.gsc-result` içindeki `a.gs-title`, `data-ctorig`/`href`, `.gs-snippet`) `app.js` içindeki `handleElementRendered` fonksiyonuna verir; Sinyal bunları ham sonuç havuzuna aktarır ve Brave sonuçlarıyla birleştirip **"Yakalanan Sinyaller"** kartlarına dönüştürür. Widget kabı CSS ile görünmez tutulur (`.cse-shell`, 1×1 px kırpık kap): Google'ın overlay paneli, beyaz modal perdesi, sekmeleri, sayfalama bağlantıları ve reklam alanı sayfada hiç görünmez. `rendered` callback'i gelmezse 1500 ms'lik güvenlik ağı devreye girer; önce gizli DOM taranır, orada da sonuç yoksa callback yükü son çare olarak kullanılır. Google'ın Element betiği widget div'ini aynı `id` ile yeni bir düğümle değiştirebildiğinden `app.js` kabı her seferinde canlı DOM'dan çözer (`getCseResultsHost`).
+6. Sinyal aramayı üç basamaklı merdivenle çalıştırır (`#sinyal şehir ilgi` → `#sinyal şehir` → `#sinyal`); her basamakta Google CSE ve (yapılandırılmışsa) Brave paralel çağrılır. Google bu basamakta 12 saniye içinde yanıt vermezse veya hata verirse yalnızca o arama için devre dışı kalır; Brave yanıt veriyorsa sonuçlar yine gösterilir. Hiçbir kaynak yanıt vermezse "Sonuçlar şu an alınamadı." mesajı görünür. Google robot doğrulaması döndürdüyse bu yanıt gizli widget kabında kalır; kullanıcıya Google'ın doğrulama metni gösterilmez.
 
 ---
 
@@ -70,8 +70,11 @@ Motoru oluşturduktan sonra **Overview** (veya **Setup**) sayfasındaki **Search
    ```js
    const CONFIG = {
      GOOGLE_CSE_ID: "YENI_CX",
+     BRAVE_PROXY_URL: "", // Cloudflare Worker adresi (SETUP_BRAVE.md); boşsa yalnızca Google
      MAX_DAILY_PROFILE_VIEWS: 10,
-     SEARCH_TIMEOUT_MS: 12000
+     SEARCH_TIMEOUT_MS: 12000,
+     BRAVE_TIMEOUT_MS: 8000,
+     BRAVE_RESULT_COUNT: 20
    };
    ```
 
@@ -84,7 +87,7 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
    - Canlı: <https://www.androforge.online/>
 2. Şehir ve/veya ilgi alanı girip **Sinyalleri Yakala** düğmesine bas.
 3. Sonuç alanında:
-   - Mod etiketinin **Google CSE** göründüğünü,
+   - Mod etiketinin **Google CSE** (Worker adresi girildiyse **Brave Search** veya **Hibrit arama**) göründüğünü,
    - Önce "Sinyaller taranıyor…" iskelet kartlarının çıktığını,
    - Ardından platform rozetli, `@kullanıcıadı` çıkarımlı ve `#sinyal` vurgulu profil kartlarının listelendiğini kontrol et.
 4. Yeni bir profilde **Profili Aç / Mesaj At** düğmesine basıp profilin yeni sekmede açıldığını doğrula.
@@ -98,10 +101,10 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 ### Widget ile ilgili notlar
 
 - Widget yalnızca veri kaynağıdır: `gcse-searchresults-only` kabı CSS ile görünmez yapılır, `data-overlayResults="false"` ile Google'ın overlay düzeni kapatılır. Google'ın sekmeleri, sayfalama bağlantıları, reklam alanı ve olası doğrulama mesajı sayfada görünmez.
-- Sonuçlar `rendered` callback'inin bu aramaya ait verdiği DOM düğümlerinden okunur; kapta önceki aramadan kalmış olabilecek eski düğümlere bakılmaz. Sonuç yoksa gizli kapta `.gs-no-results-result` görünür veya düğüm listesi boş gelir; Sinyal kendi "Bu frekansta sinyal bulunamadı." panelini gösterir.
-- Arama sorgusuna seçilen platforma göre `site:` operatörleri eklenir. Motorun **Sites to search** listesinde o alan adı yoksa o platformdan sonuç gelmez.
+- Sonuçlar `rendered` callback'inin bu aramaya ait verdiği DOM düğümlerinden okunur; kapta önceki aramadan kalmış olabilecek eski düğümlere bakılmaz. Sonuç yoksa gizli kapta `.gs-no-results-result` görünür veya düğüm listesi boş gelir; Sinyal bir üst basamağa geçer (şehir genişletme, sonra Türkiye geneli). Tüm basamaklar tükenirse nötr "Şu an listelenecek sinyal yok." paneli gösterilir.
+- Arama sorgusuna seçilen platforma göre `site:` operatörleri eklenir; sorgular tırnaksızdır. Motorun **Sites to search** listesinde o alan adı yoksa o platformdan sonuç gelmez.
 - `Son 30 gün` seçildiğinde widget sorgusuna `after:YYYY-MM-DD` eklenir.
-- Google bazı ağlardan kısa süreli "Lütfen robot olmadığınızı doğrulayın." doğrulaması isteyebilir. Bu yanıt gizli widget kabında kalır; arama 12 saniye içinde sonuç alamazsa "Sonuçlar şu an alınamadı." mesajı görünür. Birkaç saniye bekleyip tekrar denemek genelde yeterlidir.
+- Google bazı ağlardan kısa süreli "Lütfen robot olmadığınızı doğrulayın." doğrulaması isteyebilir. Bu yanıt gizli widget kabında kalır; Google 12 saniye içinde sonuç veremezse o arama için devre dışı kalır. Brave köprüsü yapılandırılmışsa sonuçlar Brave'den gelmeye devam eder; hiçbir kaynak yanıt vermezse "Sonuçlar şu an alınamadı." mesajı görünür. Birkaç saniye bekleyip tekrar denemek genelde yeterlidir.
 
 ---
 
@@ -124,7 +127,7 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 |---|---|---|
 | Sonuç alanında "Sonuçlar şu an alınamadı." | `cse.js` yüklenemedi veya widget 12 saniye içinde yanıt vermedi | `cse.google.com` engelini kaldır (reklam/izleme engelleyici, kurumsal güvenlik duvarı); sayfayı yenile. |
 | Arama "Sonuçlar şu an alınamadı." ile bitiyor | Aynı ağdan çok sık veya otomatik arama yapılmış olabilir (Google robot doğrulaması) | Bir süre bekleyip tekrar dene; normal kullanımda nadiren görülür. |
-| Mod etiketi **Google CSE** ama "Bu frekansta sinyal bulunamadı." | Sonuçlar spam/tekrar filtresine takıldı ya da motor seçili platformu kapsamıyor | Platform alan adlarının motorda ekli olduğundan emin ol; farklı ilgi alanı/zaman filtresi dene. |
+| Mod etiketi **Google CSE** ama "Şu an listelenecek sinyal yok." | Üç merdiven basamağında da geçerli sonuç yok; sonuçlar spam/tekrar filtresine takılmış ya da motor seçili platformu kapsamıyor olabilir | Platform alan adlarının motorda ekli olduğundan emin ol; Brave köprüsünü yapılandır veya farklı zaman filtresi dene. |
 | Kartlar hiç gelmiyor, konsolda hata yok | `index.html` içindeki `data-gname` silinmiş veya değişmiş olabilir | Widget div'inde `class="gcse-searchresults-only"` ve `data-gname="sinyal-results"` olmalı; `CONFIG.GOOGLE_CSE_ID` ile `cx` aynı olmalı. |
 | Kartlar gelmiyor ama `window.Sinyal.readRenderedResults()` düğüm döndürüyor | `rendered` callback'i bu aramaya ait düğümleri iletmemiş olabilir | Sayfayı yenile; sorun sürerse gizli kaptaki DOM yapısını (`a.gs-title`, `.gs-snippet`) kontrol et. Güvenlik ağı 1500 ms sonra callback yükünü yine de kullanır. |
 | Widget'a ait Google paneli hiç görünmüyor | Tasarım gereği: widget yalnızca veri kaynağıdır | Normaldir; sonuçlar Sinyal kartlarında ve boş durum panelinde gösterilir. |
@@ -135,7 +138,7 @@ Dosyayı kaydet. GitHub Pages kullanıyorsan değişikliği `main` dalına gönd
 ## Güvenlik, gizlilik ve sınırlar
 
 - **Sunucu yok:** CSE kimliği yalnızca tarayıcıda kullanılır; Sinyal hiçbir veriyi kendi sunucusuna göndermez.
-- **API anahtarı yok:** Sinyal JSON API veya API anahtarı kullanmaz; yalnızca herkese açık `cx` değeri tarayıcıya gider.
+- **Google tarafında API anahtarı yok:** Google CSE için JSON API veya API anahtarı kullanılmaz; yalnızca herkese açık `cx` değeri tarayıcıya gider. Brave API anahtarı istemciye hiç girmez; yalnızca Cloudflare Worker'da gizli değişken olarak durur.
 - **Günlük 10 profil sınırı istemci tarafındadır:** Sayaç `localStorage` içindeki `sinyal:profile-views:v1` kaydında tutulur. Tarayıcı geliştirici araçlarıyla veya site verileri silinerek aşılabilir; caydırıcı bir topluluk önlemidir, güvenlik kontrolü değildir.
 - **Spam filtresi istemci tarafındadır:** Başlık ve özet metninde spam kalıpları bulunan sonuçlar gizlenir, aynı kullanıcı adına ait tekrarların en güncel olanı bırakılır.
 - **Google koşulları:** Element widget'ı kullanımında Google'ın Programmable Search Engine koşulları geçerlidir. Sinyal widget'ın görünen arayüzünü kendi kartları lehine gizler; arama Google Programmable Search üzerinden yapılmaya devam eder.
